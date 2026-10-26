@@ -1,1 +1,1 @@
-{ "hp": 100, "speed": 190, "magnetRadius": 110, "invulnMs": 500, "xpBase": 5, "xpGrowth": 1.35 }
+{ "hp": 100, "speed": 190, "magnetRadius": 110, "invulnMs": 500, "xpBase": 5, "xpGrowth": 1.3, "maxWeapons": 4 }

@@ -1,0 +1,52 @@
+import Phaser from 'phaser';
+import meta from '../data/meta.json';
+import { loadSave, writeSave } from '../systems/Save';
+import { button } from '../ui/button';
+
+type MetaKey = keyof typeof meta;
+
+// Главное меню и магазин постоянных улучшений за монеты
+export class Menu extends Phaser.Scene {
+  constructor() {
+    super('Menu');
+  }
+
+  create() {
+    const save = loadSave();
+    const { width, height } = this.scale;
+    const cx = width / 2;
+    let y = Math.max(60, height / 2 - 230);
+
+    this.add.text(cx, y, 'BUG SURVIVORS', { fontFamily: 'monospace', fontSize: '44px', color: '#3fb950' }).setOrigin(0.5);
+    y += 44;
+    this.add.text(cx, y, 'survive the bugs until the release', { fontFamily: 'monospace', fontSize: '16px', color: '#8b949e' }).setOrigin(0.5);
+    y += 50;
+    button(this, cx, y, '▶  START  (Enter)', () => this.start());
+    y += 50;
+    const best = `${Math.floor(save.best / 60)}:${String(save.best % 60).padStart(2, '0')}`;
+    this.add.text(cx, y, `coins: ${save.coins}    best: ${best}`, { fontFamily: 'monospace', fontSize: '18px', color: '#f2cc60' }).setOrigin(0.5);
+    y += 40;
+
+    for (const key of Object.keys(meta) as MetaKey[]) {
+      const cfg = meta[key];
+      const lvl = save.meta[key] ?? 0;
+      const cost = cfg.baseCost * (lvl + 1);
+      const maxed = lvl >= cfg.max;
+      const bar = '■'.repeat(lvl) + '□'.repeat(cfg.max - lvl);
+      const label = `${cfg.name.padEnd(13)} ${bar}  ${cfg.desc.padEnd(18)} ${maxed ? 'MAX' : `${cost}c`}`;
+      button(this, Math.max(16, cx - 250), y, label, () => {
+        save.coins -= cost;
+        save.meta[key] = lvl + 1;
+        writeSave(save);
+        this.scene.restart();
+      }, !maxed && save.coins >= cost, 0);
+      y += 46;
+    }
+
+    this.input.keyboard!.once('keydown-ENTER', () => this.start());
+  }
+
+  private start() {
+    this.scene.start('Game');
+  }
+}
