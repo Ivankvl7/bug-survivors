@@ -1,0 +1,5 @@
+{
+  "bug":     { "texture": "bug",     "hp": 3,  "speed": 70,  "damage": 5,  "xp": 1, "fromSec": 0 },
+  "nullptr": { "texture": "nullptr", "hp": 8,  "speed": 55,  "damage": 10, "xp": 3, "fromSec": 60 },
+  "leak":    { "texture": "leak",    "hp": 2,  "speed": 120, "damage": 4,  "xp": 1, "fromSec": 120 }
+}
