@@ -17,9 +17,9 @@ export class Menu extends Phaser.Scene {
     const cx = width / 2;
     let y = Math.max(60, height / 2 - 230);
 
-    this.add.text(cx, y, 'GARDEN SURVIVORS', { fontFamily: 'monospace', fontSize: '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
+    this.add.text(cx, y, 'THE LAST GARDENER', { fontFamily: 'monospace', fontSize: '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
     y += 44;
-    this.add.text(cx, y, 'protect your garden until the harvest', { fontFamily: 'monospace', fontSize: '16px', color: '#e8f5d8' }).setOrigin(0.5);
+    this.add.text(cx, y, 'the plants have risen. hold the lawn until rescue', { fontFamily: 'monospace', fontSize: '16px', color: '#e8f5d8' }).setOrigin(0.5);
     y += 50;
     button(this, cx, y, '▶  START  (Enter)', () => this.start());
     y += 50;

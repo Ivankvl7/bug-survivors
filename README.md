@@ -1,6 +1,6 @@
-# Garden Survivors
+# The Last Gardener
 
-Browser survivors-like: a gardener protects the garden from waves of pests until the harvest.
+Browser survivors-like: the plants have mutated and turned on humanity. An old gardener with a mower holds the lawn until rescue.
 Target platforms: CrazyGames (EN), then Yandex Games (RU).
 
 ## Run
@@ -31,6 +31,6 @@ src/
 ## Roadmap
 
 - [x] Week 1: movement, camera, endless background, enemies, auto-fire, XP, HP, game over, object pools
-- [x] Week 2: level-up screen (1 of 3 upgrades), 5 weapons, 5 passives, boss "Locust King", coins and upgrade shop
-- [x] Re-theme from IT (bugs, deadline) to garden (pests, locust king): same mechanics, new names, texts and placeholder art
+- [x] Week 2: level-up screen (1 of 3 upgrades), 5 weapons, 5 passives, boss "Ancient Oak", coins and upgrade shop
+- [x] Re-theme from IT to "The Last Gardener": mutant plants vs an old gardener, the lawn overgrows with weeds as the run goes on
 - [ ] Week 3: juice, touch joystick, CrazyGames SDK (ads, saves), release

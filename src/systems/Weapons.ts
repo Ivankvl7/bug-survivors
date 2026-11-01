@@ -170,7 +170,7 @@ export class Weapons {
   }
 
   private pulseEffect(at: Vec, radius: number) {
-    const ring = this.scene.add.circle(at.x, at.y, radius, 0x79c0ff, 0.2).setStrokeStyle(2, 0xa5d6ff, 0.9).setDepth(4);
+    const ring = this.scene.add.circle(at.x, at.y, radius, 0x9ccc65, 0.25).setStrokeStyle(2, 0x76ff03, 0.9).setDepth(4);
     ring.setScale(0.2);
     this.scene.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 300, onComplete: () => ring.destroy() });
   }

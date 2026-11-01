@@ -3,7 +3,7 @@ import { loadSave, writeSave } from '../systems/Save';
 import { button } from '../ui/button';
 import type { RunResult } from './Game';
 
-// Монеты за забег: за убийства, за время и бонус за спасённый урожай
+// Монеты за забег: за убийства, за время и бонус за спасённый газон
 export function coinsFor(r: RunResult) {
   return Math.floor(r.kills / 5) + Math.floor(r.seconds / 15) + (r.won ? 50 : 0) + (r.bossKilled ? 50 : 0);
 }
@@ -23,13 +23,13 @@ export class GameOver extends Phaser.Scene {
     const { width, height } = this.scale;
     const mm = Math.floor(r.seconds / 60);
     const ss = String(r.seconds % 60).padStart(2, '0');
-    const title = r.won ? 'HARVEST SAVED!' : 'THE GARDEN IS LOST';
+    const title = r.won ? 'THE LAWN IS SAVED!' : 'THE PLANTS WON';
 
     this.add.text(width / 2, height / 2 - 110, title, {
       fontFamily: 'monospace', fontSize: '40px', color: r.won ? '#ffe066' : '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6,
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height / 2 - 45, `survived ${mm}:${ss}   pests ${r.kills}   level ${r.level}`, {
+    this.add.text(width / 2, height / 2 - 45, `survived ${mm}:${ss}   plants cut ${r.kills}   level ${r.level}`, {
       fontFamily: 'monospace', fontSize: '20px', color: '#fff8e7', stroke: '#2b1d0e', strokeThickness: 4,
     }).setOrigin(0.5);
     this.add.text(width / 2, height / 2 - 10, `+${coins} coins`, { fontFamily: 'monospace', fontSize: '22px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);

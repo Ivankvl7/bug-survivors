@@ -5,7 +5,7 @@ export type SaveData = {
   meta: Record<string, number>; // уровни постоянных улучшений
 };
 
-const KEY = 'garden-survivors-save';
+const KEY = 'last-gardener-save';
 
 export function loadSave(): SaveData {
   try {

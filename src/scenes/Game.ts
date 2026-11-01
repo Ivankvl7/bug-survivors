@@ -9,7 +9,7 @@ import { PASSIVES, PassiveId, rollUpgrades, UpgradeOption } from '../systems/Upg
 import { Projectile, Weapons } from '../systems/Weapons';
 import type { LevelUpData } from './LevelUp';
 
-const RUN_SECONDS = 10 * 60; // продержаться до сбора урожая
+const RUN_SECONDS = 10 * 60; // продержаться до прихода помощи
 
 export type RunResult = { won: boolean; seconds: number; kills: number; level: number; bossKilled: boolean };
 
@@ -20,6 +20,7 @@ export class Game extends Phaser.Scene {
   private spawner!: Spawner;
   private weapons!: Weapons;
   private bg!: Phaser.GameObjects.TileSprite;
+  private weeds!: Phaser.GameObjects.TileSprite;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private hud!: Phaser.GameObjects.Text;
   private bars!: Phaser.GameObjects.Graphics;
@@ -61,6 +62,8 @@ export class Game extends Phaser.Scene {
 
     const { width, height } = this.scale;
     this.bg = this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0).setScrollFactor(0);
+    // Газон зарастает сорняками и темнеет к появлению босса
+    this.weeds = this.add.tileSprite(0, 0, width, height, 'weeds').setOrigin(0).setScrollFactor(0).setAlpha(0);
 
     this.player = this.physics.add.sprite(0, 0, 'player').setDepth(10);
     this.player.body!.setCircle(14, 2, 2);
@@ -71,7 +74,7 @@ export class Game extends Phaser.Scene {
     this.gems = this.physics.add.group({ maxSize: 500 });
     this.spawner = new Spawner(this, this.enemies);
     this.weapons = new Weapons(this, this.enemies, this.stats, (e, dmg) => this.damageEnemy(e, dmg));
-    this.weapons.addOrUpgrade('seeds');
+    this.weapons.addOrUpgrade('shears');
 
     this.physics.add.overlap(this.weapons.projectiles, this.enemies, (p, e) => this.weapons.handleProjectileHit(p as Projectile, e as Enemy));
     this.physics.add.overlap(this.weapons.orbiters, this.enemies, (_c, e) => this.weapons.handleOrbitHit(e as Enemy, this.time.now));
@@ -88,7 +91,10 @@ export class Game extends Phaser.Scene {
       .setScrollFactor(0).setDepth(100);
     this.bars = this.add.graphics().setScrollFactor(0).setDepth(100);
 
-    const onResize = (size: Phaser.Structs.Size) => this.bg.setSize(size.width, size.height);
+    const onResize = (size: Phaser.Structs.Size) => {
+      this.bg.setSize(size.width, size.height);
+      this.weeds.setSize(size.width, size.height);
+    };
     this.scale.on('resize', onResize);
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
@@ -101,6 +107,8 @@ export class Game extends Phaser.Scene {
 
     this.movePlayer();
     this.bg.setTilePosition(this.cameras.main.scrollX, this.cameras.main.scrollY);
+    this.weeds.setTilePosition(this.cameras.main.scrollX, this.cameras.main.scrollY);
+    this.weeds.setAlpha(Math.min(1, elapsedSec / waves.bossAtSec));
 
     if (!this.bossSpawned && elapsedSec >= waves.bossAtSec) this.spawnBoss();
     this.spawner.update(delta, elapsedSec, this.player);
@@ -149,14 +157,14 @@ export class Game extends Phaser.Scene {
     }
     const wasBoss = enemy.boss;
     enemy.die();
-    if (wasBoss) this.endRun(true, true); // победил короля саранчи — урожай спасён досрочно
+    if (wasBoss) this.endRun(true, true); // срубил древний дуб — газон спасён досрочно
   }
 
   private spawnBoss() {
     this.bossSpawned = true;
     this.boss = this.spawner.spawnBoss(this.player);
     const { width, height } = this.scale;
-    const warn = this.add.text(width / 2, height / 3, '⚠ THE LOCUST KING IS COMING', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6 })
+    const warn = this.add.text(width / 2, height / 3, '⚠ THE ANCIENT OAK AWAKENS', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6 })
       .setOrigin(0.5).setScrollFactor(0).setDepth(100);
     this.tweens.add({ targets: warn, alpha: 0, delay: 1500, duration: 800, onComplete: () => warn.destroy() });
   }
@@ -230,7 +238,7 @@ export class Game extends Phaser.Scene {
     const left = Math.max(0, RUN_SECONDS - elapsedSec);
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(Math.floor(left % 60)).padStart(2, '0');
-    this.hud.setText(`harvest in ${mm}:${ss}   pests: ${this.kills}   lvl ${this.level}`);
+    this.hud.setText(`rescue in ${mm}:${ss}   plants cut: ${this.kills}   lvl ${this.level}`);
 
     const w = this.scale.width - 32;
     this.bars.clear();

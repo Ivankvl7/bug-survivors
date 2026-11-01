@@ -1,9 +1,9 @@
 {
-  "seeds": {
-    "name": "Seed Shooter",
-    "desc": "Shoots seeds at the nearest pest",
+  "shears": {
+    "name": "Pruning Shears",
+    "desc": "Throws shears at the nearest plant",
     "kind": "projectile",
-    "texture": "seed",
+    "texture": "shears",
     "speed": 420,
     "lifetimeMs": 1400,
     "levels": [
@@ -39,11 +39,11 @@
       }
     ]
   },
-  "bees": {
-    "name": "Friendly Bees",
-    "desc": "Bees circle around you and sting pests",
+  "mower": {
+    "name": "Mower Blades",
+    "desc": "Spinning blades circle around you",
     "kind": "orbit",
-    "texture": "bee",
+    "texture": "blade",
     "rotationSpeed": 3,
     "hitCooldownMs": 400,
     "levels": [
@@ -74,9 +74,9 @@
       }
     ]
   },
-  "sprinkler": {
-    "name": "Sprinkler",
-    "desc": "Sprays water and hits every pest nearby",
+  "weedkiller": {
+    "name": "Weed Killer Cloud",
+    "desc": "Poison cloud hits every plant nearby",
     "kind": "aura",
     "levels": [
       {
@@ -106,11 +106,11 @@
       }
     ]
   },
-  "thorns": {
-    "name": "Thorn Burst",
-    "desc": "Fires thorns in all directions",
+  "sprayer": {
+    "name": "Poison Sprayer",
+    "desc": "Sprays poison drops in all directions",
     "kind": "nova",
-    "texture": "thorn",
+    "texture": "drop",
     "speed": 300,
     "lifetimeMs": 1100,
     "levels": [
@@ -146,11 +146,11 @@
       }
     ]
   },
-  "rake": {
-    "name": "Flying Rake",
-    "desc": "A heavy rake that pierces everything in front of you",
+  "shovel": {
+    "name": "Flying Shovel",
+    "desc": "A heavy shovel that pierces everything in front of you",
     "kind": "beam",
-    "texture": "rake",
+    "texture": "shovel",
     "speed": 650,
     "lifetimeMs": 900,
     "levels": [
