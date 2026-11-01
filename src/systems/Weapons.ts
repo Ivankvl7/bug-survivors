@@ -88,9 +88,10 @@ export class Weapons {
   }
 
   handleOrbitHit(enemy: Enemy, now: number) {
-    const cfg = WEAPONS.coffee;
-    const lvl = this.levels.get('coffee');
-    if (lvl === undefined || !enemy.active || now < enemy.orbitHitAt) return;
+    const id = this.owned().find((w) => WEAPONS[w].kind === 'orbit');
+    if (id === undefined || !enemy.active || now < enemy.orbitHitAt) return;
+    const cfg = WEAPONS[id];
+    const lvl = this.levels.get(id)!;
     enemy.orbitHitAt = now + (cfg.hitCooldownMs ?? 400);
     this.onHit(enemy, cfg.levels[lvl].damage * this.stats.damageMul);
   }
@@ -169,7 +170,7 @@ export class Weapons {
   }
 
   private pulseEffect(at: Vec, radius: number) {
-    const ring = this.scene.add.circle(at.x, at.y, radius, 0x58a6ff, 0.15).setStrokeStyle(2, 0x58a6ff, 0.8).setDepth(4);
+    const ring = this.scene.add.circle(at.x, at.y, radius, 0x79c0ff, 0.2).setStrokeStyle(2, 0xa5d6ff, 0.9).setDepth(4);
     ring.setScale(0.2);
     this.scene.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 300, onComplete: () => ring.destroy() });
   }

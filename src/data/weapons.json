@@ -1,57 +1,189 @@
 {
-  "keyboard": {
-    "name": "Keyboard", "desc": "Throws keys at the nearest bug",
-    "kind": "projectile", "texture": "key", "speed": 420, "lifetimeMs": 1400,
+  "seeds": {
+    "name": "Seed Shooter",
+    "desc": "Shoots seeds at the nearest pest",
+    "kind": "projectile",
+    "texture": "seed",
+    "speed": 420,
+    "lifetimeMs": 1400,
     "levels": [
-      { "damage": 2, "cooldownMs": 600, "count": 1, "pierce": 1 },
-      { "damage": 3, "cooldownMs": 550, "count": 1, "pierce": 1 },
-      { "damage": 3, "cooldownMs": 500, "count": 2, "pierce": 1 },
-      { "damage": 4, "cooldownMs": 450, "count": 2, "pierce": 2 },
-      { "damage": 5, "cooldownMs": 400, "count": 3, "pierce": 2 }
+      {
+        "damage": 2,
+        "cooldownMs": 600,
+        "count": 1,
+        "pierce": 1
+      },
+      {
+        "damage": 3,
+        "cooldownMs": 550,
+        "count": 1,
+        "pierce": 1
+      },
+      {
+        "damage": 3,
+        "cooldownMs": 500,
+        "count": 2,
+        "pierce": 1
+      },
+      {
+        "damage": 4,
+        "cooldownMs": 450,
+        "count": 2,
+        "pierce": 2
+      },
+      {
+        "damage": 5,
+        "cooldownMs": 400,
+        "count": 3,
+        "pierce": 2
+      }
     ]
   },
-  "coffee": {
-    "name": "Hot Coffee", "desc": "Cups orbit around you and burn bugs",
-    "kind": "orbit", "texture": "coffee", "rotationSpeed": 3, "hitCooldownMs": 400,
+  "bees": {
+    "name": "Friendly Bees",
+    "desc": "Bees circle around you and sting pests",
+    "kind": "orbit",
+    "texture": "bee",
+    "rotationSpeed": 3,
+    "hitCooldownMs": 400,
     "levels": [
-      { "damage": 2, "count": 2, "radius": 70 },
-      { "damage": 3, "count": 2, "radius": 75 },
-      { "damage": 3, "count": 3, "radius": 80 },
-      { "damage": 4, "count": 4, "radius": 85 },
-      { "damage": 5, "count": 5, "radius": 95 }
+      {
+        "damage": 2,
+        "count": 2,
+        "radius": 70
+      },
+      {
+        "damage": 3,
+        "count": 2,
+        "radius": 75
+      },
+      {
+        "damage": 3,
+        "count": 3,
+        "radius": 80
+      },
+      {
+        "damage": 4,
+        "count": 4,
+        "radius": 85
+      },
+      {
+        "damage": 5,
+        "count": 5,
+        "radius": 95
+      }
     ]
   },
-  "debugger": {
-    "name": "Debugger", "desc": "Pulses and hits every bug nearby",
+  "sprinkler": {
+    "name": "Sprinkler",
+    "desc": "Sprays water and hits every pest nearby",
     "kind": "aura",
     "levels": [
-      { "damage": 3, "cooldownMs": 1800, "radius": 110 },
-      { "damage": 4, "cooldownMs": 1650, "radius": 125 },
-      { "damage": 5, "cooldownMs": 1500, "radius": 140 },
-      { "damage": 7, "cooldownMs": 1350, "radius": 155 },
-      { "damage": 9, "cooldownMs": 1200, "radius": 175 }
+      {
+        "damage": 3,
+        "cooldownMs": 1800,
+        "radius": 110
+      },
+      {
+        "damage": 4,
+        "cooldownMs": 1650,
+        "radius": 125
+      },
+      {
+        "damage": 5,
+        "cooldownMs": 1500,
+        "radius": 140
+      },
+      {
+        "damage": 7,
+        "cooldownMs": 1350,
+        "radius": 155
+      },
+      {
+        "damage": 9,
+        "cooldownMs": 1200,
+        "radius": 175
+      }
     ]
   },
-  "refactor": {
-    "name": "Refactoring", "desc": "Fires brackets in all directions",
-    "kind": "nova", "texture": "bracket", "speed": 300, "lifetimeMs": 1100,
+  "thorns": {
+    "name": "Thorn Burst",
+    "desc": "Fires thorns in all directions",
+    "kind": "nova",
+    "texture": "thorn",
+    "speed": 300,
+    "lifetimeMs": 1100,
     "levels": [
-      { "damage": 2, "cooldownMs": 2000, "count": 6, "pierce": 2 },
-      { "damage": 3, "cooldownMs": 1900, "count": 8, "pierce": 2 },
-      { "damage": 3, "cooldownMs": 1700, "count": 10, "pierce": 3 },
-      { "damage": 4, "cooldownMs": 1500, "count": 12, "pierce": 3 },
-      { "damage": 5, "cooldownMs": 1300, "count": 16, "pierce": 4 }
+      {
+        "damage": 2,
+        "cooldownMs": 2000,
+        "count": 6,
+        "pierce": 2
+      },
+      {
+        "damage": 3,
+        "cooldownMs": 1900,
+        "count": 8,
+        "pierce": 2
+      },
+      {
+        "damage": 3,
+        "cooldownMs": 1700,
+        "count": 10,
+        "pierce": 3
+      },
+      {
+        "damage": 4,
+        "cooldownMs": 1500,
+        "count": 12,
+        "pierce": 3
+      },
+      {
+        "damage": 5,
+        "cooldownMs": 1300,
+        "count": 16,
+        "pierce": 4
+      }
     ]
   },
-  "gitpush": {
-    "name": "git push --force", "desc": "Huge arrow that pierces everything in front of you",
-    "kind": "beam", "texture": "arrow", "speed": 650, "lifetimeMs": 900,
+  "rake": {
+    "name": "Flying Rake",
+    "desc": "A heavy rake that pierces everything in front of you",
+    "kind": "beam",
+    "texture": "rake",
+    "speed": 650,
+    "lifetimeMs": 900,
     "levels": [
-      { "damage": 6, "cooldownMs": 2500, "count": 1, "pierce": 99 },
-      { "damage": 8, "cooldownMs": 2300, "count": 1, "pierce": 99 },
-      { "damage": 10, "cooldownMs": 2100, "count": 2, "pierce": 99 },
-      { "damage": 13, "cooldownMs": 1900, "count": 2, "pierce": 99 },
-      { "damage": 16, "cooldownMs": 1600, "count": 3, "pierce": 99 }
+      {
+        "damage": 6,
+        "cooldownMs": 2500,
+        "count": 1,
+        "pierce": 99
+      },
+      {
+        "damage": 8,
+        "cooldownMs": 2300,
+        "count": 1,
+        "pierce": 99
+      },
+      {
+        "damage": 10,
+        "cooldownMs": 2100,
+        "count": 2,
+        "pierce": 99
+      },
+      {
+        "damage": 13,
+        "cooldownMs": 1900,
+        "count": 2,
+        "pierce": 99
+      },
+      {
+        "damage": 16,
+        "cooldownMs": 1600,
+        "count": 3,
+        "pierce": 99
+      }
     ]
   }
 }

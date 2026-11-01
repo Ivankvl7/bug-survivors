@@ -1,7 +1,7 @@
 {
-  "ram":      { "name": "More RAM",       "desc": "+20 max HP and heal",  "stat": "maxHp",       "add": 20,    "max": 5 },
-  "ssd":      { "name": "Fast SSD",       "desc": "+10% move speed",      "stat": "speed",       "add": 19,    "max": 5 },
-  "wifi":     { "name": "Better Wi-Fi",   "desc": "+30 pickup radius",    "stat": "magnet",      "add": 30,    "max": 5 },
-  "senior":   { "name": "Senior Skills",  "desc": "+15% damage",          "stat": "damageMul",   "add": 0.15,  "max": 5 },
-  "ci":       { "name": "Fast CI",        "desc": "-8% weapon cooldowns", "stat": "cooldownMul", "add": -0.08, "max": 5 }
+  "lunch": {"name": "Hearty Lunch", "desc": "+20 max HP and heal", "stat": "maxHp", "add": 20, "max": 5},
+  "boots": {"name": "Rubber Boots", "desc": "+10% move speed", "stat": "speed", "add": 19, "max": 5},
+  "basket": {"name": "Big Basket", "desc": "+30 pickup radius", "stat": "magnet", "add": 30, "max": 5},
+  "fertilizer": {"name": "Fertilizer", "desc": "+15% damage", "stat": "damageMul", "add": 0.15, "max": 5},
+  "coffee": {"name": "Morning Coffee", "desc": "-8% weapon cooldowns", "stat": "cooldownMul", "add": -0.08, "max": 5}
 }

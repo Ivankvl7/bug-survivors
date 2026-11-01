@@ -1,6 +1,6 @@
-# Bug Survivors
+# Garden Survivors
 
-Browser survivors-like: a developer survives waves of bugs until the release.
+Browser survivors-like: a gardener protects the garden from waves of pests until the harvest.
 Target platforms: CrazyGames (EN), then Yandex Games (RU).
 
 ## Run
@@ -31,5 +31,6 @@ src/
 ## Roadmap
 
 - [x] Week 1: movement, camera, endless background, enemies, auto-fire, XP, HP, game over, object pools
-- [x] Week 2: level-up screen (1 of 3 upgrades), 5 weapons, 5 passives, boss "Deadline", coins and upgrade shop
+- [x] Week 2: level-up screen (1 of 3 upgrades), 5 weapons, 5 passives, boss "Locust King", coins and upgrade shop
+- [x] Re-theme from IT (bugs, deadline) to garden (pests, locust king): same mechanics, new names, texts and placeholder art
 - [ ] Week 3: juice, touch joystick, CrazyGames SDK (ads, saves), release

@@ -29,7 +29,7 @@ export class Spawner {
   }
 
   spawnBoss(center: Phaser.Types.Math.Vector2Like): Enemy | null {
-    return this.spawnAtEdge('deadline', center, 1);
+    return this.spawnAtEdge('locust', center, 1);
   }
 
   private hpMul(elapsedSec: number) {

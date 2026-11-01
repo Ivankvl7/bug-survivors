@@ -6,15 +6,15 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
     .text(x, y, label, {
       fontFamily: 'monospace',
       fontSize: '18px',
-      color: enabled ? '#e6edf3' : '#484f58',
-      backgroundColor: enabled ? '#21262d' : '#161b22',
+      color: enabled ? '#fff8e7' : '#9c8a6e',
+      backgroundColor: enabled ? '#6b4423' : '#4a3520',
       padding: { x: 14, y: 8 },
     })
     .setOrigin(originX, 0.5);
   if (!enabled) return t;
   t.setInteractive({ useHandCursor: true })
-    .on('pointerover', () => t.setBackgroundColor('#30363d'))
-    .on('pointerout', () => t.setBackgroundColor('#21262d'))
+    .on('pointerover', () => t.setBackgroundColor('#8a5a30'))
+    .on('pointerout', () => t.setBackgroundColor('#6b4423'))
     .on('pointerdown', onClick);
   return t;
 }

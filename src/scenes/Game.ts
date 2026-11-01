@@ -9,7 +9,7 @@ import { PASSIVES, PassiveId, rollUpgrades, UpgradeOption } from '../systems/Upg
 import { Projectile, Weapons } from '../systems/Weapons';
 import type { LevelUpData } from './LevelUp';
 
-const RUN_SECONDS = 10 * 60; // продержаться до «релиза»
+const RUN_SECONDS = 10 * 60; // продержаться до сбора урожая
 
 export type RunResult = { won: boolean; seconds: number; kills: number; level: number; bossKilled: boolean };
 
@@ -71,7 +71,7 @@ export class Game extends Phaser.Scene {
     this.gems = this.physics.add.group({ maxSize: 500 });
     this.spawner = new Spawner(this, this.enemies);
     this.weapons = new Weapons(this, this.enemies, this.stats, (e, dmg) => this.damageEnemy(e, dmg));
-    this.weapons.addOrUpgrade('keyboard');
+    this.weapons.addOrUpgrade('seeds');
 
     this.physics.add.overlap(this.weapons.projectiles, this.enemies, (p, e) => this.weapons.handleProjectileHit(p as Projectile, e as Enemy));
     this.physics.add.overlap(this.weapons.orbiters, this.enemies, (_c, e) => this.weapons.handleOrbitHit(e as Enemy, this.time.now));
@@ -84,7 +84,7 @@ export class Game extends Phaser.Scene {
       w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D'),
     };
 
-    this.hud = this.add.text(16, 16, '', { fontFamily: 'monospace', fontSize: '18px', color: '#e6edf3' })
+    this.hud = this.add.text(16, 16, '', { fontFamily: 'monospace', fontSize: '18px', color: '#fff8e7', stroke: '#2b1d0e', strokeThickness: 4 })
       .setScrollFactor(0).setDepth(100);
     this.bars = this.add.graphics().setScrollFactor(0).setDepth(100);
 
@@ -149,14 +149,14 @@ export class Game extends Phaser.Scene {
     }
     const wasBoss = enemy.boss;
     enemy.die();
-    if (wasBoss) this.endRun(true, true); // убил дедлайн — релиз досрочно
+    if (wasBoss) this.endRun(true, true); // победил короля саранчи — урожай спасён досрочно
   }
 
   private spawnBoss() {
     this.bossSpawned = true;
     this.boss = this.spawner.spawnBoss(this.player);
     const { width, height } = this.scale;
-    const warn = this.add.text(width / 2, height / 3, '⚠ DEADLINE IS COMING', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b' })
+    const warn = this.add.text(width / 2, height / 3, '⚠ THE LOCUST KING IS COMING', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6 })
       .setOrigin(0.5).setScrollFactor(0).setDepth(100);
     this.tweens.add({ targets: warn, alpha: 0, delay: 1500, duration: 800, onComplete: () => warn.destroy() });
   }
@@ -230,19 +230,19 @@ export class Game extends Phaser.Scene {
     const left = Math.max(0, RUN_SECONDS - elapsedSec);
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(Math.floor(left % 60)).padStart(2, '0');
-    this.hud.setText(`release in ${mm}:${ss}   bugs fixed: ${this.kills}   lvl ${this.level}`);
+    this.hud.setText(`harvest in ${mm}:${ss}   pests: ${this.kills}   lvl ${this.level}`);
 
     const w = this.scale.width - 32;
     this.bars.clear();
-    this.bars.fillStyle(0x30363d).fillRect(16, 44, 200, 10);
+    this.bars.fillStyle(0x2b1d0e).fillRect(16, 44, 200, 10);
     this.bars.fillStyle(0xff6b6b).fillRect(16, 44, (200 * Math.max(0, this.hp)) / this.stats.maxHp, 10);
-    this.bars.fillStyle(0x30363d).fillRect(16, this.scale.height - 20, w, 8);
-    this.bars.fillStyle(0xf2cc60).fillRect(16, this.scale.height - 20, (w * this.xp) / this.xpToNext, 8);
+    this.bars.fillStyle(0x2b1d0e).fillRect(16, this.scale.height - 20, w, 8);
+    this.bars.fillStyle(0xffe066).fillRect(16, this.scale.height - 20, (w * this.xp) / this.xpToNext, 8);
 
     if (this.boss?.active) {
       const bw = Math.min(400, w);
       const x = (this.scale.width - bw) / 2;
-      this.bars.fillStyle(0x30363d).fillRect(x, 70, bw, 12);
+      this.bars.fillStyle(0x2b1d0e).fillRect(x, 70, bw, 12);
       this.bars.fillStyle(0xda3633).fillRect(x, 70, (bw * this.boss.hp) / this.boss.maxHp, 12);
     }
   }

@@ -17,14 +17,14 @@ export class Menu extends Phaser.Scene {
     const cx = width / 2;
     let y = Math.max(60, height / 2 - 230);
 
-    this.add.text(cx, y, 'BUG SURVIVORS', { fontFamily: 'monospace', fontSize: '44px', color: '#3fb950' }).setOrigin(0.5);
+    this.add.text(cx, y, 'GARDEN SURVIVORS', { fontFamily: 'monospace', fontSize: '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
     y += 44;
-    this.add.text(cx, y, 'survive the bugs until the release', { fontFamily: 'monospace', fontSize: '16px', color: '#8b949e' }).setOrigin(0.5);
+    this.add.text(cx, y, 'protect your garden until the harvest', { fontFamily: 'monospace', fontSize: '16px', color: '#e8f5d8' }).setOrigin(0.5);
     y += 50;
     button(this, cx, y, '▶  START  (Enter)', () => this.start());
     y += 50;
     const best = `${Math.floor(save.best / 60)}:${String(save.best % 60).padStart(2, '0')}`;
-    this.add.text(cx, y, `coins: ${save.coins}    best: ${best}`, { fontFamily: 'monospace', fontSize: '18px', color: '#f2cc60' }).setOrigin(0.5);
+    this.add.text(cx, y, `coins: ${save.coins}    best: ${best}`, { fontFamily: 'monospace', fontSize: '18px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);
     y += 40;
 
     for (const key of Object.keys(meta) as MetaKey[]) {

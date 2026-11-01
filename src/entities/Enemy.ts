@@ -13,7 +13,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   damage = 0;
   xp = 1;
   boss = false;
-  orbitHitAt = 0; // когда в последний раз задела кофейная чашка
+  orbitHitAt = 0; // когда в последний раз ужалила пчела
 
   spawn(type: EnemyType, x: number, y: number, hpMul = 1) {
     const cfg = ENEMY_TYPES[type];
