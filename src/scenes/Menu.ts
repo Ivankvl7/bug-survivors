@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import meta from '../data/meta.json';
 import { loadSave, writeSave } from '../systems/Save';
-import { button } from '../ui/button';
+import { button, muteButton } from '../ui/button';
 
 type MetaKey = keyof typeof meta;
 
@@ -43,6 +43,8 @@ export class Menu extends Phaser.Scene {
       y += 46;
     }
 
+    muteButton(this);
+    this.add.text(cx, height - 24, 'move: WASD / arrows, or drag a finger anywhere', { fontFamily: 'monospace', fontSize: '14px', color: '#e8f5d8' }).setOrigin(0.5);
     this.input.keyboard!.once('keydown-ENTER', () => this.start());
   }
 

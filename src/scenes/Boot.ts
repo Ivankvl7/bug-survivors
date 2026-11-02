@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
+import { platform } from '../systems/Platform';
 
 const OUTLINE = 0x1a0d05;
 
-// Пока без внешней графики: все текстуры рисуются кодом.
-// Позже заменить на спрайты (Kenney / ИИ) — ключи текстур останутся теми же.
+// Загрузка спрайтов из public/sprites. Для отсутствующих картинок рисуются заглушки кодом.
 export class Boot extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -133,9 +133,19 @@ export class Boot extends Phaser.Scene {
     for (const [x, y] of [[6, 10], [38, 4], [20, 30], [50, 36], [8, 50], [34, 54]]) {
       g.fillTriangle(x, y + 10, x + 3, y, x + 6, y + 10).fillTriangle(x + 4, y + 10, x + 8, y + 2, x + 10, y + 10);
     }
-    g.generateTexture('weeds', 64, 64).destroy();
+    g.generateTexture('weeds', 64, 64).clear();
 
-    this.scene.start('Menu');
+    // Частицы: белая точка (красится тинтом) и листик для разлетающихся растений
+    g.fillStyle(0xffffff).fillCircle(4, 4, 4);
+    g.generateTexture('spark', 8, 8).clear();
+    g.fillStyle(0xffffff).fillEllipse(6, 3, 12, 6);
+    g.generateTexture('leaf', 12, 6).destroy();
+
+    // Ждём SDK площадки (облачные сохранения нужны уже в меню), но не дольше его таймаута
+    void platform.init().then(() => {
+      platform.loadingStop();
+      this.scene.start('Menu');
+    });
   }
 
   // Злая морда: нахмуренные брови, красные глаза, оскал с зубами
