@@ -1,0 +1,7 @@
+{
+  "soup": {"name": "Grandpa's Soup", "desc": "+20 max HP and heal", "stat": "maxHp", "add": 20, "max": 5},
+  "turbo": {"name": "Mower Turbo", "desc": "+10% move speed", "stat": "speed", "add": 19, "max": 5},
+  "wheelbarrow": {"name": "Wheelbarrow", "desc": "+30 pickup radius", "stat": "magnet", "add": 30, "max": 5},
+  "blades": {"name": "Double Blades", "desc": "+15% damage", "stat": "damageMul", "add": 0.15, "max": 5},
+  "tea": {"name": "Strong Tea", "desc": "-8% weapon cooldowns", "stat": "cooldownMul", "add": -0.08, "max": 5}
+}
