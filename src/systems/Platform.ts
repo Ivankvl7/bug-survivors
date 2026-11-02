@@ -103,10 +103,12 @@ class PlatformApi {
           sfx.setAdPause(false);
           resolve(true);
         },
+        // Нет рекламы (базовый запуск, блокировщик, нечего показать): воскрешаем всё равно,
+        // игрок не виноват, а воскрешение и так одно на забег
         adError: (e) => {
           console.info('[platform] rewarded ad error', e);
           sfx.setAdPause(false);
-          resolve(false);
+          resolve(true);
         },
       });
     });
