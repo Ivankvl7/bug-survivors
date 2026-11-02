@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 
+const OUTLINE = 0x1a0d05;
+
 // Пока без внешней графики: все текстуры рисуются кодом.
 // Позже заменить на спрайты (Kenney / ИИ) — ключи текстур останутся теми же.
 export class Boot extends Phaser.Scene {
@@ -17,45 +19,67 @@ export class Boot extends Phaser.Scene {
     g.fillStyle(0x2d2d2d).fillCircle(12, 16, 2).fillCircle(20, 16, 2);
     g.generateTexture('player', 32, 32).clear();
 
-    // Злой подсолнух
-    g.fillStyle(0x3f8f29).fillRect(13, 18, 3, 10);
-    g.fillStyle(0xffc800);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      g.fillCircle(14 + Math.cos(a) * 8, 12 + Math.sin(a) * 8, 4);
+    // Злой подсолнух: рваные лепестки, оскаленная морда
+    const petals: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      petals.push(20 + Math.cos(a) * 19, 20 + Math.sin(a) * 19);
+      const b = a + Math.PI / 12;
+      petals.push(20 + Math.cos(b) * 11, 20 + Math.sin(b) * 11);
     }
-    g.fillStyle(0x6b3e1b).fillCircle(14, 12, 6);
-    g.lineStyle(2, 0xda3633).lineBetween(10, 10, 13, 11).lineBetween(18, 10, 15, 11);
-    g.generateTexture('sunflower', 28, 28).clear();
+    g.fillStyle(0xff9800).lineStyle(2, OUTLINE).fillPoints(this.points(petals), true).strokePoints(this.points(petals), true);
+    g.fillStyle(0x5d3a1a).lineStyle(2, OUTLINE).fillCircle(20, 20, 10).strokeCircle(20, 20, 10);
+    this.angryFace(g, 20, 19, 1, 0xff1744);
+    g.generateTexture('sunflower', 40, 40).clear();
 
-    // Кактус
-    g.fillStyle(0x2e8b57).fillRoundedRect(10, 4, 10, 26, 5).fillRoundedRect(2, 12, 7, 10, 3).fillRoundedRect(21, 9, 7, 10, 3);
+    // Кактус: шипы торчат во все стороны, злая ухмылка
+    g.fillStyle(0x43a047).lineStyle(2, OUTLINE);
+    g.fillRoundedRect(12, 4, 14, 34, 6).strokeRoundedRect(12, 4, 14, 34, 6);
+    g.fillRoundedRect(2, 14, 9, 14, 4).strokeRoundedRect(2, 14, 9, 14, 4);
+    g.fillRoundedRect(27, 10, 9, 14, 4).strokeRoundedRect(27, 10, 9, 14, 4);
+    g.fillStyle(0xfff9c4);
+    for (const [x, y, dx] of [[12, 8, -1], [26, 8, 1], [12, 32, -1], [26, 30, 1], [2, 18, -1], [36, 14, 1], [2, 24, -1], [36, 20, 1]]) {
+      g.fillTriangle(x, y - 2, x, y + 2, x + dx * 5, y);
+    }
+    this.angryFace(g, 19, 17, 0.8, 0xff1744);
+    g.generateTexture('cactus', 38, 42).clear();
+
+    // Мухомор: быстрый, с клыками
+    g.fillStyle(0xf5e6c8).lineStyle(2, OUTLINE).fillRect(8, 14, 14, 12).strokeRect(8, 14, 14, 12);
+    g.fillStyle(0xb71c1c).lineStyle(2, OUTLINE).fillEllipse(15, 10, 28, 16).strokeEllipse(15, 10, 28, 16);
+    g.fillStyle(0xffffff).fillCircle(8, 8, 2).fillCircle(16, 5, 2.5).fillCircle(22, 10, 2);
+    g.lineStyle(2, OUTLINE).lineBetween(9, 15, 14, 18).lineBetween(21, 15, 16, 18);
+    g.fillStyle(0xff1744).fillCircle(12, 19, 1.8).fillCircle(18, 19, 1.8);
+    g.fillStyle(0x1b1b1b).fillRect(11, 22, 8, 3);
+    g.fillStyle(0xffffff).fillTriangle(11, 22, 13, 22, 12, 25).fillTriangle(17, 22, 19, 22, 18, 25);
+    g.generateTexture('mushroom', 30, 28).clear();
+
+    // Мухоловка: раскрытая пасть с длинными зубами
+    g.fillStyle(0x33691e).fillRect(20, 30, 5, 12);
+    g.fillStyle(0x7cb342).lineStyle(2, OUTLINE);
+    g.fillEllipse(22, 10, 40, 16).strokeEllipse(22, 10, 40, 16);
+    g.fillEllipse(22, 28, 40, 16).strokeEllipse(22, 28, 40, 16);
+    g.fillStyle(0xad1457).fillEllipse(22, 19, 32, 14);
     g.fillStyle(0xffffff);
-    for (const [x, y] of [[12, 8], [18, 13], [12, 19], [18, 24], [4, 15], [25, 12]]) g.fillRect(x, y, 2, 2);
-    g.fillStyle(0xda3633).fillCircle(13, 11, 1.5).fillCircle(17, 11, 1.5);
-    g.generateTexture('cactus', 30, 32).clear();
+    for (let x = 6; x <= 36; x += 6) {
+      g.fillTriangle(x, 13, x + 4, 13, x + 2, 20).fillTriangle(x + 2, 25, x + 6, 25, x + 4, 18);
+    }
+    g.fillStyle(0xffeb3b).fillCircle(22, 6, 3);
+    g.fillStyle(0x1b1b1b).fillRect(21, 4, 2, 4);
+    g.generateTexture('flytrap', 44, 42).clear();
 
-    // Гриб: быстрый, маленький
-    g.fillStyle(0xd32f2f).fillEllipse(10, 7, 20, 12);
-    g.fillStyle(0xffffff).fillCircle(5, 6, 2).fillCircle(13, 4, 2).fillCircle(15, 8, 1.5);
-    g.fillStyle(0xf5e6c8).fillRect(6, 11, 8, 8);
-    g.fillStyle(0x1b1b1b).fillCircle(8, 14, 1.2).fillCircle(12, 14, 1.2);
-    g.generateTexture('mushroom', 20, 20).clear();
-
-    // Мухоловка: толстая, медленная
-    g.fillStyle(0x3f8f29).fillRect(15, 22, 4, 10);
-    g.fillStyle(0x7cb342).fillEllipse(17, 10, 30, 12).fillEllipse(17, 20, 30, 12);
-    g.fillStyle(0xc2185b).fillEllipse(17, 15, 24, 8);
-    g.fillStyle(0xffffff).fillTriangle(6, 11, 8, 15, 10, 11).fillTriangle(14, 11, 16, 15, 18, 11).fillTriangle(22, 11, 24, 15, 26, 11);
-    g.generateTexture('flytrap', 34, 32).clear();
-
-    // Босс: древний дуб
-    g.fillStyle(0x6d4c41).fillRect(30, 44, 20, 34);
-    g.fillStyle(0x2e7d32).fillCircle(40, 30, 26).fillCircle(20, 38, 16).fillCircle(60, 38, 16);
-    g.fillStyle(0x388e3c).fillCircle(32, 22, 12).fillCircle(50, 22, 12);
-    g.fillStyle(0xffeb3b).fillCircle(34, 55, 3).fillCircle(46, 55, 3);
-    g.lineStyle(3, 0x3e2723).lineBetween(34, 66, 46, 66);
-    g.generateTexture('oak', 80, 80).clear();
+    // Босс: древний дуб с горящими глазами и пастью в стволе
+    g.fillStyle(0x1b3a12).lineStyle(3, OUTLINE);
+    for (const [x, y, r] of [[48, 30, 28], [24, 40, 18], [72, 40, 18], [36, 18, 14], [60, 18, 14]]) g.fillCircle(x, y, r);
+    g.fillStyle(0x4e342e).lineStyle(3, OUTLINE).fillRect(32, 44, 32, 48).strokeRect(32, 44, 32, 48);
+    g.lineStyle(5, 0x4e342e).lineBetween(32, 60, 12, 48).lineBetween(64, 60, 84, 48);
+    g.lineStyle(3, OUTLINE).lineBetween(36, 52, 46, 58).lineBetween(60, 52, 50, 58);
+    g.fillStyle(0xffea00).fillCircle(42, 61, 4).fillCircle(54, 61, 4);
+    g.fillStyle(0xff6d00).fillCircle(42, 61, 2).fillCircle(54, 61, 2);
+    g.fillStyle(0x120a06).fillEllipse(48, 78, 24, 12);
+    g.fillStyle(0xfff9c4);
+    for (let x = 38; x <= 54; x += 5) g.fillTriangle(x, 73, x + 4, 73, x + 2, 79);
+    g.generateTexture('oak', 96, 96).clear();
 
     // Секатор
     g.fillStyle(0xb0bec5).fillTriangle(0, 4, 12, 6, 0, 8).fillTriangle(0, 10, 12, 6, 0, 12);
@@ -96,5 +120,24 @@ export class Boot extends Phaser.Scene {
     g.generateTexture('weeds', 64, 64).destroy();
 
     this.scene.start('Menu');
+  }
+
+  // Злая морда: нахмуренные брови, красные глаза, оскал с зубами
+  private angryFace(g: Phaser.GameObjects.Graphics, cx: number, cy: number, s: number, eye: number) {
+    g.lineStyle(2.5 * s, OUTLINE).lineBetween(cx - 8 * s, cy - 6 * s, cx - 2 * s, cy - 3 * s).lineBetween(cx + 8 * s, cy - 6 * s, cx + 2 * s, cy - 3 * s);
+    g.fillStyle(eye).fillCircle(cx - 4 * s, cy - 1 * s, 2.2 * s).fillCircle(cx + 4 * s, cy - 1 * s, 2.2 * s);
+    g.fillStyle(0x1b1b1b).fillCircle(cx - 4 * s, cy - 1 * s, 0.9 * s).fillCircle(cx + 4 * s, cy - 1 * s, 0.9 * s);
+    g.fillStyle(0x1b1b1b).fillRect(cx - 6 * s, cy + 3 * s, 12 * s, 4 * s);
+    g.fillStyle(0xffffff);
+    for (let i = 0; i < 4; i++) {
+      const x = cx - 6 * s + i * 3 * s;
+      g.fillTriangle(x, cy + 3 * s, x + 3 * s, cy + 3 * s, x + 1.5 * s, cy + 6 * s);
+    }
+  }
+
+  private points(flat: number[]) {
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let i = 0; i < flat.length; i += 2) pts.push(new Phaser.Math.Vector2(flat[i], flat[i + 1]));
+    return pts;
   }
 }
