@@ -9,8 +9,24 @@ export class Boot extends Phaser.Scene {
     super('Boot');
   }
 
+  preload() {
+    // Список готовых картинок. Каких нет в списке, те рисуются кодом ниже.
+    this.load.json('sprite-manifest', 'sprites/manifest.json');
+  }
+
   create() {
+    const files = (this.cache.json.get('sprite-manifest') as string[] | undefined) ?? [];
+    if (files.length === 0) return this.drawFallbacks();
+    for (const f of files) this.load.image(f.replace(/\.png$/, ''), `sprites/${f}`);
+    this.load.once('complete', () => this.drawFallbacks());
+    this.load.start();
+  }
+
+  private drawFallbacks() {
     const g = this.add.graphics();
+    // generateTexture пропускаем для ключей, которые уже загружены картинками
+    const gen = g.generateTexture.bind(g);
+    g.generateTexture = (key: string, w?: number, h?: number) => (this.textures.exists(key) ? g : gen(key, w, h));
 
     // Игрок: пожилой садовник в кепке, с белой бородой
     g.fillStyle(0xf1c27d).fillCircle(16, 17, 11);
