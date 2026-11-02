@@ -1,4 +1,6 @@
-// Сохранение в localStorage. На неделе 3 заменить на data-модуль SDK CrazyGames.
+import { platform } from './Platform';
+
+// Сохранение: на CrazyGames через облачный модуль данных SDK, иначе в localStorage
 export type SaveData = {
   coins: number;
   best: number; // лучший результат в секундах
@@ -9,18 +11,14 @@ const KEY = 'last-gardener-save';
 
 export function loadSave(): SaveData {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = platform.getItem(KEY);
     if (raw) return { coins: 0, best: 0, meta: {}, ...JSON.parse(raw) };
   } catch {
-    // приватный режим или битые данные: начинаем с нуля
+    // битые данные: начинаем с нуля
   }
   return { coins: 0, best: 0, meta: {} };
 }
 
 export function writeSave(data: SaveData) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  } catch {
-    // без сохранения игра всё равно работает
-  }
+  platform.setItem(KEY, JSON.stringify(data));
 }

@@ -2,12 +2,18 @@ import Phaser from 'phaser';
 import player from '../data/player.json';
 import waves from '../data/waves.json';
 import { Enemy } from '../entities/Enemy';
+import { Fx } from '../systems/Fx';
+import { platform } from '../systems/Platform';
+import { sfx } from '../systems/Sfx';
+import { Joystick } from '../ui/Joystick';
+import { muteButton } from '../ui/button';
 import { loadSave } from '../systems/Save';
 import { Spawner } from '../systems/Spawner';
 import { baseStats, Stats } from '../systems/Stats';
 import { PASSIVES, PassiveId, rollUpgrades, UpgradeOption } from '../systems/Upgrades';
 import { Projectile, Weapons } from '../systems/Weapons';
 import type { LevelUpData } from './LevelUp';
+import type { ReviveData } from './Revive';
 
 const RUN_SECONDS = 10 * 60; // продержаться до прихода помощи
 
@@ -24,6 +30,8 @@ export class Game extends Phaser.Scene {
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private hud!: Phaser.GameObjects.Text;
   private bars!: Phaser.GameObjects.Graphics;
+  private fx!: Fx;
+  private joystick!: Joystick;
 
   private stats!: Stats;
   private passives = new Map<PassiveId, number>();
@@ -39,6 +47,8 @@ export class Game extends Phaser.Scene {
   private boss: Enemy | null = null;
   private bossSpawned = false;
   private over = false;
+  private revived = false;
+  private dying = false;
 
   constructor() {
     super('Game');
@@ -59,6 +69,8 @@ export class Game extends Phaser.Scene {
     this.boss = null;
     this.bossSpawned = false;
     this.over = false;
+    this.revived = false;
+    this.dying = false;
 
     const { width, height } = this.scale;
     this.bg = this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0).setScrollFactor(0);
@@ -91,6 +103,12 @@ export class Game extends Phaser.Scene {
     this.hud = this.add.text(16, 16, '', { fontFamily: 'monospace', fontSize: '18px', color: '#fff8e7', stroke: '#2b1d0e', strokeThickness: 4 })
       .setScrollFactor(0).setDepth(100);
     this.bars = this.add.graphics().setScrollFactor(0).setDepth(100);
+    this.fx = new Fx(this);
+    this.joystick = new Joystick(this);
+    muteButton(this);
+
+    sfx.startMusic();
+    platform.gameplayStart();
 
     const onResize = (size: Phaser.Structs.Size) => {
       this.bg.setSize(size.width, size.height);
@@ -132,24 +150,26 @@ export class Game extends Phaser.Scene {
       (k.down.isDown || k.s.isDown ? 1 : 0) - (k.up.isDown || k.w.isDown ? 1 : 0),
     );
 
-    // Простейшее управление на телефоне: держишь палец — идёшь в его сторону.
-    // Нормальный тач-джойстик — задача 3-й недели.
-    const pointer = this.input.activePointer;
-    if (dir.lengthSq() === 0 && pointer.isDown) {
-      dir.set(pointer.worldX - this.player.x, pointer.worldY - this.player.y);
-      if (dir.length() < 8) dir.set(0, 0);
-    }
-
     dir.normalize();
+    // Клавиатуры нет — берём сенсорный джойстик (его длина = доля скорости)
+    if (dir.lengthSq() === 0 && this.joystick.active) dir.copy(this.joystick.vector);
+
     if (dir.lengthSq() > 0) this.facing.copy(dir);
     this.player.setVelocity(dir.x * this.stats.speed, dir.y * this.stats.speed);
     if (dir.x !== 0) this.player.setFlipX(dir.x < 0);
   }
 
   private damageEnemy(enemy: Enemy, damage: number) {
-    if (!enemy.active || !enemy.hit(damage)) return;
+    if (!enemy.active) return;
+    this.fx.damageNumber(enemy.x, enemy.y - enemy.displayHeight / 2, damage, damage >= 20);
+    if (!enemy.hit(damage)) {
+      sfx.play('hit');
+      return;
+    }
 
     this.kills++;
+    sfx.play('kill');
+    this.fx.burst(enemy.x, enemy.y, enemy.texture.key, enemy.boss);
     const gem = this.gems.get(enemy.x, enemy.y, 'xp') as Phaser.Physics.Arcade.Image | null;
     if (gem) {
       gem.enableBody(true, enemy.x, enemy.y, true, true);
@@ -164,6 +184,8 @@ export class Game extends Phaser.Scene {
   private spawnBoss() {
     this.bossSpawned = true;
     this.boss = this.spawner.spawnBoss(this.player);
+    sfx.play('boss');
+    this.cameras.main.shake(600, 0.01);
     const { width, height } = this.scale;
     const warn = this.add.text(width / 2, height / 3, '⚠ THE ANCIENT OAK AWAKENS', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6 })
       .setOrigin(0.5).setScrollFactor(0).setDepth(100);
@@ -175,19 +197,74 @@ export class Game extends Phaser.Scene {
     this.invulnUntil = this.time.now + player.invulnMs;
     this.hp -= enemy.damage;
     this.cameras.main.shake(80, 0.004);
+    sfx.play('hurt');
+    this.fx.flash(0xff0000, 0.2, 150);
     this.player.setTint(0xff6b6b);
     this.time.delayedCall(player.invulnMs, () => this.player.clearTint());
-    if (this.hp <= 0) this.endRun(false);
+    if (this.hp <= 0) this.onDeath();
+  }
+
+  // Первая смерть за забег: предлагаем воскреснуть за рекламу
+  private onDeath() {
+    if (this.dying) return;
+    if (this.revived) return this.endRun(false);
+    this.dying = true;
+    this.scene.pause();
+    platform.gameplayStop();
+    sfx.stopMusic();
+    const data: ReviveData = {
+      onRevive: () => {
+        void platform.rewarded().then((ok) => {
+          this.scene.stop('Revive');
+          this.scene.resume();
+          if (ok) this.revive();
+          else this.endRun(false);
+        });
+      },
+      onGiveUp: () => {
+        this.scene.stop('Revive');
+        this.scene.resume();
+        this.endRun(false);
+      },
+    };
+    this.scene.launch('Revive', data);
+  }
+
+  private revive() {
+    this.revived = true;
+    this.dying = false;
+    this.hp = Math.ceil(this.stats.maxHp / 2);
+    this.invulnUntil = this.time.now + 2500;
+    this.player.clearTint();
+    this.tweens.add({ targets: this.player, alpha: 0.4, yoyo: true, repeat: 7, duration: 150, onComplete: () => this.player.setAlpha(1) });
+    // Взрывная волна: обычные растения вокруг сметает, босса нет
+    for (const obj of this.enemies.getChildren()) {
+      const e = obj as Enemy;
+      if (e.active && !e.boss && Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 260) {
+        this.fx.burst(e.x, e.y, e.texture.key);
+        e.die();
+      }
+    }
+    this.fx.ring(this.player.x, this.player.y, 0xffe066);
+    this.fx.flash(0xffffff, 0.5, 300);
+    sfx.play('levelup');
+    sfx.startMusic();
+    platform.gameplayStart();
   }
 
   private onPickGem(gem: Phaser.Physics.Arcade.Image) {
     if (!gem.active) return;
     gem.disableBody(true, true);
+    sfx.play('pickup');
+    this.fx.pickupSpark(gem.x, gem.y);
     this.xp += (gem.getData('xp') as number) * this.stats.xpMul;
     while (this.xp >= this.xpToNext) {
       this.xp -= this.xpToNext;
       this.level++;
       this.pendingLevelUps++;
+      sfx.play('levelup');
+      this.fx.ring(this.player.x, this.player.y, 0xffe066);
+      this.fx.flash(0xffe066, 0.25, 250);
       this.xpToNext = Math.ceil(this.xpToNext * player.xpGrowth);
     }
   }
@@ -201,6 +278,7 @@ export class Game extends Phaser.Scene {
       return;
     }
     this.scene.pause();
+    platform.gameplayStop();
     const data: LevelUpData = {
       level: this.level - this.pendingLevelUps + 1,
       options,
@@ -209,6 +287,7 @@ export class Game extends Phaser.Scene {
         this.pendingLevelUps--;
         this.scene.stop('LevelUp');
         this.scene.resume();
+        platform.gameplayStart();
       },
     };
     this.scene.launch('LevelUp', data);
@@ -259,6 +338,10 @@ export class Game extends Phaser.Scene {
   private endRun(won: boolean, bossKilled = false) {
     if (this.over) return;
     this.over = true;
+    sfx.stopMusic();
+    sfx.play(won ? 'win' : 'lose');
+    platform.gameplayStop();
+    if (won) platform.happytime();
     const result: RunResult = { won, seconds: Math.floor(this.elapsedMs / 1000), kills: this.kills, level: this.level, bossKilled };
     this.scene.start('GameOver', result);
   }

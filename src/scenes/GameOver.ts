@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { platform } from '../systems/Platform';
 import { loadSave, writeSave } from '../systems/Save';
 import { button } from '../ui/button';
 import type { RunResult } from './Game';
@@ -34,9 +35,15 @@ export class GameOver extends Phaser.Scene {
     }).setOrigin(0.5);
     this.add.text(width / 2, height / 2 - 10, `+${coins} coins`, { fontFamily: 'monospace', fontSize: '22px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);
 
-    // TODO неделя 3: «воскреснуть за просмотр рекламы» через SDK CrazyGames
-    const retry = () => this.scene.start('Game');
-    const menu = () => this.scene.start('Menu');
+    // Между забегами естественная пауза: здесь площадка может показать рекламу
+    let leaving = false;
+    const go = (scene: string) => () => {
+      if (leaving) return;
+      leaving = true;
+      void platform.midgame().then(() => this.scene.start(scene));
+    };
+    const retry = go('Game');
+    const menu = go('Menu');
     button(this, width / 2, height / 2 + 50, 'RETRY  (Space)', retry);
     button(this, width / 2, height / 2 + 100, 'UPGRADES  (M)', menu);
     this.input.keyboard!.once('keydown-SPACE', retry);
