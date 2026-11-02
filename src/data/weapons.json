@@ -75,8 +75,8 @@
     ]
   },
   "weedkiller": {
-    "name": "Weed Killer Cloud",
-    "desc": "Poison cloud hits every plant nearby",
+    "name": "Weed Killer Aura",
+    "desc": "A toxic wave around you hits every plant nearby",
     "kind": "aura",
     "levels": [
       {
