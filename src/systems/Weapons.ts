@@ -156,6 +156,7 @@ export class Weapons {
     cups.forEach((cup, i) => {
       const a = this.orbitAngle + (i / cups.length) * Math.PI * 2;
       cup.setPosition(from.x! + Math.cos(a) * (lvl.radius ?? 70), from.y! + Math.sin(a) * (lvl.radius ?? 70));
+      cup.rotation += 0.3; // лезвия крутятся
     });
   }
 

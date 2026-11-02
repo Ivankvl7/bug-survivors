@@ -20,7 +20,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setTexture(cfg.texture);
     this.enableBody(true, x, y, true, true);
     this.setScale(cfg.scale);
-    this.body!.setSize(this.width, this.height, true);
+    // хитбокс меньше картинки: прозрачные края и торчащие листья не должны ранить
+    this.body!.setSize(this.width * 0.7, this.height * 0.7, true);
     this.hp = this.maxHp = Math.ceil(cfg.hp * hpMul);
     this.speed = cfg.speed;
     this.damage = cfg.damage;

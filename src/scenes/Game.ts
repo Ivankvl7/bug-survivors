@@ -66,7 +66,8 @@ export class Game extends Phaser.Scene {
     this.weeds = this.add.tileSprite(0, 0, width, height, 'weeds').setOrigin(0).setScrollFactor(0).setAlpha(0);
 
     this.player = this.physics.add.sprite(0, 0, 'player').setDepth(10);
-    this.player.body!.setCircle(14, 2, 2);
+    const r = Math.min(this.player.width, this.player.height) * 0.35;
+    this.player.body!.setCircle(r, this.player.width / 2 - r, this.player.height / 2 - r);
     this.cameras.main.startFollow(this.player, true, 0.15, 0.15);
 
     // Пулы объектов: на экране сотни врагов, создавать их каждый раз заново слишком дорого
