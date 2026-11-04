@@ -135,7 +135,10 @@ export class Game extends Phaser.Scene {
 
     for (const obj of this.enemies.getChildren()) {
       const e = obj as Enemy;
-      if (e.active) e.chase(this.player);
+      if (e.active) {
+        e.chase(this.player);
+        e.animate(this.time.now);
+      }
     }
     this.attractGems();
     this.drawHud(elapsedSec);
@@ -157,6 +160,22 @@ export class Game extends Phaser.Scene {
     if (dir.lengthSq() > 0) this.facing.copy(dir);
     this.player.setVelocity(dir.x * this.stats.speed, dir.y * this.stats.speed);
     if (dir.x !== 0) this.player.setFlipX(dir.x < 0);
+    this.animatePlayer(dir.lengthSq() > 0);
+  }
+
+  // Садовник идёт вперевалку, а стоя на месте дышит
+  private animatePlayer(moving: boolean) {
+    const t = this.time.now;
+    if (moving) {
+      const s = Math.sin(t * 0.018);
+      const step = Math.abs(s);
+      this.player.setScale(1 - step * 0.05, 1 + step * 0.07);
+      this.player.rotation = s * 0.1;
+    } else {
+      const b = Math.sin(t * 0.004);
+      this.player.setScale(1 + b * 0.02, 1 - b * 0.03);
+      this.player.rotation *= 0.8;
+    }
   }
 
   private damageEnemy(enemy: Enemy, damage: number) {
@@ -308,6 +327,7 @@ export class Game extends Phaser.Scene {
     for (const obj of this.gems.getChildren()) {
       const g = obj as Phaser.Physics.Arcade.Image;
       if (!g.active) continue;
+      g.rotation = Math.sin(this.time.now * 0.006 + g.x * 0.05) * 0.35; // семена покачиваются
       const d = Phaser.Math.Distance.Between(g.x, g.y, this.player.x, this.player.y);
       if (d < this.stats.magnet) this.physics.moveToObject(g, this.player, 360);
       else g.setVelocity(0, 0);
