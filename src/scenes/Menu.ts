@@ -22,11 +22,21 @@ export class Menu extends Phaser.Scene {
     // Фон: газон, затемнённый по краям, и герои по бокам, если хватает места
     this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0);
     this.add.rectangle(0, 0, width, height, 0x0d1a06, 0.35).setOrigin(0);
-    if (width >= 980) {
-      const s = Math.min(1.9, height / 320);
-      this.add.image(cx - 360, height * 0.62, 'player').setScale(s * 1.4);
-      this.add.image(cx + 380, height * 0.58, 'oak').setScale(s * 0.75).setFlipX(true);
-      this.add.image(cx + 300, height * 0.86, 'sunflower').setScale(s);
+    // Герои по бокам от магазина: крупные картинки, размер от высоты экрана, если хватает места
+    const side = (width - 540) / 2; // свободно слева и справа от панели магазина
+    if (side >= 170) {
+      const art = (key: string, h: number) => {
+        const img = this.add.image(0, 0, this.textures.exists(`menu-${key}`) ? `menu-${key}` : key);
+        img.setScale(h / img.height);
+        if (img.displayWidth > side - 20) img.setScale((side - 20) / img.width);
+        return img;
+      };
+      const hero = art('player', height * 0.42);
+      hero.setPosition(cx - 270 - side / 2, height * 0.62);
+      const oak = art('oak', height * 0.55).setFlipX(true);
+      oak.setPosition(cx + 270 + side / 2, height * 0.55);
+      const flower = art('sunflower', height * 0.2);
+      flower.setPosition(oak.x - oak.displayWidth * 0.3, height - flower.displayHeight / 2 - 30);
     }
 
     let y = compact ? 40 : Math.max(70, height / 2 - 250);
