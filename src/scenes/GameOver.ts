@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { platform } from '../systems/Platform';
 import { loadSave, writeSave } from '../systems/Save';
 import { button } from '../ui/button';
+import { C, textStyle } from '../ui/theme';
 import type { RunResult } from './Game';
 
 // Монеты за забег: за убийства, за время и бонус за спасённый газон
@@ -26,14 +27,11 @@ export class GameOver extends Phaser.Scene {
     const ss = String(r.seconds % 60).padStart(2, '0');
     const title = r.won ? 'THE LAWN IS SAVED!' : 'THE PLANTS WON';
 
-    this.add.text(width / 2, height / 2 - 110, title, {
-      fontFamily: 'monospace', fontSize: '40px', color: r.won ? '#ffe066' : '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6,
-    }).setOrigin(0.5);
-
-    this.add.text(width / 2, height / 2 - 45, `survived ${mm}:${ss}   plants cut ${r.kills}   level ${r.level}`, {
-      fontFamily: 'monospace', fontSize: '20px', color: '#fff8e7', stroke: '#2b1d0e', strokeThickness: 4,
-    }).setOrigin(0.5);
-    this.add.text(width / 2, height / 2 - 10, `+${coins} coins`, { fontFamily: 'monospace', fontSize: '22px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);
+    this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0);
+    this.add.rectangle(0, 0, width, height, 0x0d1a06, 0.5).setOrigin(0);
+    this.add.text(width / 2, height / 2 - 120, title, textStyle(Math.min(52, width / 12), r.won ? C.gold : C.red, 8)).setOrigin(0.5);
+    this.add.text(width / 2, height / 2 - 60, `Survived ${mm}:${ss}   •   Plants cut ${r.kills}   •   Level ${r.level}`, textStyle(20)).setOrigin(0.5);
+    this.add.text(width / 2, height / 2 - 22, `+${coins} coins`, textStyle(28, C.gold, 5)).setOrigin(0.5);
 
     // Между забегами естественная пауза: здесь площадка может показать рекламу
     let leaving = false;
@@ -44,8 +42,8 @@ export class GameOver extends Phaser.Scene {
     };
     const retry = go('Game');
     const menu = go('Menu');
-    button(this, width / 2, height / 2 + 50, 'RETRY  (Space)', retry);
-    button(this, width / 2, height / 2 + 100, 'UPGRADES  (M)', menu);
+    button(this, width / 2, height / 2 + 50, '▶  PLAY AGAIN', retry, { size: 26, width: 260 });
+    button(this, width / 2, height / 2 + 115, 'UPGRADES', menu, { size: 20, width: 200 });
     this.input.keyboard!.once('keydown-SPACE', retry);
     this.input.keyboard!.once('keydown-M', menu);
   }

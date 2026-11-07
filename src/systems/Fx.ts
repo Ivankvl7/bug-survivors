@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FONT } from '../ui/theme';
 
 // Визуальные эффекты: вылетающие цифры урона, брызги листьев, вспышки.
 // Всё из пулов, чтобы при сотнях попаданий в секунду не плодить объекты.
@@ -44,7 +45,7 @@ export class Fx {
     let t = this.numbers.find((n) => !n.active);
     if (!t) {
       if (this.numbers.length >= 60) return;
-      t = this.scene.add.text(0, 0, '', { fontFamily: 'monospace', fontStyle: 'bold', stroke: '#2b1d0e', strokeThickness: 3 }).setOrigin(0.5).setDepth(50);
+      t = this.scene.add.text(0, 0, '', { fontFamily: FONT, stroke: '#2b1608', strokeThickness: 4 }).setOrigin(0.5).setDepth(50);
       this.numbers.push(t);
     }
     const shown = amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10;
