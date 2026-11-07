@@ -31,10 +31,6 @@ export type RunResult = {
 
 const ELITE_EVERY_SEC = 120; // мини-босс каждые 2 минуты
 const PICKUP_EVERY_SEC = 35; // предмет на газоне примерно раз в полминуты
-const PUMPKIN_TRIGGER = 70; // насколько близко тыква подходит, прежде чем поджечь фитиль
-const PUMPKIN_FUSE_MS = 700;
-const PUMPKIN_RADIUS = 90;
-const PUMPKIN_DAMAGE = 20;
 type PickupKind = 'pk-heal' | 'pk-magnet';
 
 export class Game extends Phaser.Scene {
@@ -182,8 +178,6 @@ export class Game extends Phaser.Scene {
     for (const obj of this.enemies.getChildren()) {
       const e = obj as Enemy;
       if (e.active) {
-        if (e.explode) this.updatePumpkin(e);
-        if (!e.active) continue;
         e.chase(this.player);
         e.animate(this.time.now);
       }
@@ -260,38 +254,8 @@ export class Game extends Phaser.Scene {
     if (enemy.elite) this.spawnPickupAt('chest', enemy.x, enemy.y);
     else if (!enemy.boss && Math.random() < 0.004) this.spawnPickupAt(Phaser.Utils.Array.GetRandom(['pk-heal', 'pk-magnet']), enemy.x, enemy.y);
     const wasBoss = enemy.boss;
-    const blast = enemy.explode;
     enemy.die();
-    // срубленная тыква всё равно лопается, но бьёт только по растениям вокруг
-    if (blast) this.pumpkinBlast(enemy.x, enemy.y, false);
     if (wasBoss) this.endRun(true, true); // срубил древний дуб — газон спасён досрочно
-  }
-
-  // Тыква: рядом с игроком поджигает фитиль, через 0.7 с взрывается
-  private updatePumpkin(e: Enemy) {
-    const now = this.time.now;
-    if (!e.fuseAt) {
-      if (Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < PUMPKIN_TRIGGER) {
-        e.fuseAt = now;
-        sfx.play('click');
-      }
-      return;
-    }
-    if (now - e.fuseAt < PUMPKIN_FUSE_MS) return;
-    e.die();
-    this.pumpkinBlast(e.x, e.y, true);
-  }
-
-  private pumpkinBlast(x: number, y: number, hurtsPlayer: boolean) {
-    this.fx.ring(x, y, 0xff8a3d);
-    this.fx.burst(x, y, 'pumpkin', true);
-    this.cameras.main.shake(150, 0.008);
-    sfx.play('boss');
-    if (hurtsPlayer && Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < PUMPKIN_RADIUS) this.hurtPlayer(PUMPKIN_DAMAGE);
-    for (const obj of this.enemies.getChildren()) {
-      const o = obj as Enemy;
-      if (o.active && Phaser.Math.Distance.Between(x, y, o.x, o.y) < PUMPKIN_RADIUS) this.damageEnemy(o, PUMPKIN_DAMAGE);
-    }
   }
 
   private spawnElite(elapsedSec: number) {
@@ -368,7 +332,7 @@ export class Game extends Phaser.Scene {
   }
 
   private onPlayerHit(enemy: Enemy) {
-    if (!enemy.active || enemy.explode) return; // тыква ранит только взрывом
+    if (!enemy.active) return;
     this.hurtPlayer(enemy.damage);
   }
 

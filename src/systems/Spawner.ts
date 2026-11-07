@@ -31,7 +31,7 @@ export class Spawner {
 
   // Мини-босс: случайный из уже открытых видов, золотистый и огромный
   spawnElite(center: Phaser.Types.Math.Vector2Like, elapsedSec: number): Enemy | null {
-    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && !ENEMY_TYPES[t].explode && ENEMY_TYPES[t].fromSec <= elapsedSec);
+    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && ENEMY_TYPES[t].fromSec <= elapsedSec);
     return this.spawnAtEdge(Phaser.Utils.Array.GetRandom(available), center, this.hpMul(elapsedSec), true);
   }
 
