@@ -12,6 +12,8 @@ export class Boot extends Phaser.Scene {
   preload() {
     // Список готовых картинок. Каких нет в списке, те рисуются кодом ниже.
     this.load.json('sprite-manifest', 'sprites/manifest.json');
+    // Крупные версии героев для меню: игровые спрайты маленькие и при растяжении мылятся
+    for (const k of ['player', 'oak', 'sunflower']) this.load.image(`menu-${k}`, `sprites/menu/${k}.png`);
   }
 
   create() {
