@@ -7,6 +7,7 @@ import { platform } from '../systems/Platform';
 import { sfx } from '../systems/Sfx';
 import { Joystick } from '../ui/Joystick';
 import { muteButton } from '../ui/button';
+import { C, drawBar, textStyle } from '../ui/theme';
 import { loadSave } from '../systems/Save';
 import { Spawner } from '../systems/Spawner';
 import { baseStats, Stats } from '../systems/Stats';
@@ -29,6 +30,8 @@ export class Game extends Phaser.Scene {
   private weeds!: Phaser.GameObjects.TileSprite;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private hud!: Phaser.GameObjects.Text;
+  private hudTimer!: Phaser.GameObjects.Text;
+  private hudTimerLabel!: Phaser.GameObjects.Text;
   private bars!: Phaser.GameObjects.Graphics;
   private fx!: Fx;
   private joystick!: Joystick;
@@ -100,8 +103,9 @@ export class Game extends Phaser.Scene {
       w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D'),
     };
 
-    this.hud = this.add.text(16, 16, '', { fontFamily: 'monospace', fontSize: '18px', color: '#fff8e7', stroke: '#2b1d0e', strokeThickness: 4 })
-      .setScrollFactor(0).setDepth(100);
+    this.hud = this.add.text(20, 44, '', textStyle(18, C.cream, 4)).setScrollFactor(0).setDepth(100);
+    this.hudTimerLabel = this.add.text(0, 8, 'RESCUE IN', textStyle(14, C.leaf, 3)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
+    this.hudTimer = this.add.text(0, 24, '', textStyle(34, C.cream, 6)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
     this.bars = this.add.graphics().setScrollFactor(0).setDepth(100);
     this.fx = new Fx(this);
     this.joystick = new Joystick(this);
@@ -109,6 +113,7 @@ export class Game extends Phaser.Scene {
 
     sfx.startMusic();
     platform.gameplayStart();
+    this.showHint();
 
     const onResize = (size: Phaser.Structs.Size) => {
       this.bg.setSize(size.width, size.height);
@@ -180,6 +185,17 @@ export class Game extends Phaser.Scene {
     }
   }
 
+  // Подсказка в первые секунды: что нажимать и что оружие стреляет само
+  private showHint() {
+    const { width, height } = this.scale;
+    const touch = this.sys.game.device.input.touch;
+    const lines = [touch ? 'Drag anywhere to move' : 'Move with WASD or arrows', 'Your tools attack on their own. Survive until rescue!'];
+    const t = this.add.text(width / 2, height * 0.68, lines.join('\n'), { ...textStyle(Math.min(26, width / 22), C.cream, 6), align: 'center', lineSpacing: 6 })
+      .setOrigin(0.5).setScrollFactor(0).setDepth(120).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, duration: 300 });
+    this.tweens.add({ targets: t, alpha: 0, delay: 5000, duration: 700, onComplete: () => t.destroy() });
+  }
+
   private damageEnemy(enemy: Enemy, damage: number) {
     if (!enemy.active) return;
     this.fx.damageNumber(enemy.x, enemy.y - enemy.displayHeight / 2, damage, damage >= 20);
@@ -208,7 +224,7 @@ export class Game extends Phaser.Scene {
     sfx.play('boss');
     this.cameras.main.shake(600, 0.01);
     const { width, height } = this.scale;
-    const warn = this.add.text(width / 2, height / 3, '⚠ THE ANCIENT OAK AWAKENS', { fontFamily: 'monospace', fontSize: '32px', color: '#ff6b6b', stroke: '#2b1d0e', strokeThickness: 6 })
+    const warn = this.add.text(width / 2, height / 3, 'THE ANCIENT OAK AWAKENS!', textStyle(Math.min(44, width / 16), C.red, 8))
       .setOrigin(0.5).setScrollFactor(0).setDepth(100);
     this.tweens.add({ targets: warn, alpha: 0, delay: 1500, duration: 800, onComplete: () => warn.destroy() });
   }
@@ -271,6 +287,7 @@ export class Game extends Phaser.Scene {
     sfx.play('levelup');
     sfx.startMusic();
     platform.gameplayStart();
+    this.showHint();
   }
 
   private onPickGem(gem: Phaser.Physics.Arcade.Image) {
@@ -340,20 +357,19 @@ export class Game extends Phaser.Scene {
     const left = Math.max(0, RUN_SECONDS - elapsedSec);
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(Math.floor(left % 60)).padStart(2, '0');
-    this.hud.setText(`rescue in ${mm}:${ss}   plants cut: ${this.kills}   lvl ${this.level}`);
+    const cx = this.scale.width / 2;
+    this.hudTimer.setText(`${mm}:${ss}`).setX(cx);
+    this.hudTimerLabel.setX(cx);
+    this.hud.setText(`LV ${this.level}    ✂ ${this.kills}`);
 
-    const w = this.scale.width - 32;
+    const w = this.scale.width - 40;
     this.bars.clear();
-    this.bars.fillStyle(0x2b1d0e).fillRect(16, 44, 200, 10);
-    this.bars.fillStyle(0xff6b6b).fillRect(16, 44, (200 * Math.max(0, this.hp)) / this.stats.maxHp, 10);
-    this.bars.fillStyle(0x2b1d0e).fillRect(16, this.scale.height - 20, w, 8);
-    this.bars.fillStyle(0xffe066).fillRect(16, this.scale.height - 20, (w * this.xp) / this.xpToNext, 8);
+    drawBar(this.bars, 20, 18, 200, 16, Math.max(0, this.hp) / this.stats.maxHp, 0xe8463a);
+    drawBar(this.bars, 20, this.scale.height - 22, w, 10, this.xp / this.xpToNext, 0x7fd8ff);
 
     if (this.boss?.active) {
-      const bw = Math.min(400, w);
-      const x = (this.scale.width - bw) / 2;
-      this.bars.fillStyle(0x2b1d0e).fillRect(x, 70, bw, 12);
-      this.bars.fillStyle(0xda3633).fillRect(x, 70, (bw * this.boss.hp) / this.boss.maxHp, 12);
+      const bw = Math.min(420, w);
+      drawBar(this.bars, cx - bw / 2, 76, bw, 14, this.boss.hp / this.boss.maxHp, 0x8bc34a);
     }
   }
 

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import meta from '../data/meta.json';
 import { loadSave, writeSave } from '../systems/Save';
 import { button, muteButton } from '../ui/button';
+import { C, drawPanel, textStyle } from '../ui/theme';
 
 type MetaKey = keyof typeof meta;
 
@@ -16,39 +17,65 @@ export class Menu extends Phaser.Scene {
     const { width, height } = this.scale;
     const cx = width / 2;
     // На низком экране (800x450 в окне CrazyGames) всё плотнее, чтобы магазин влез целиком
-    const compact = height < 560;
-    const gap = compact ? 0.78 : 1;
-    let y = compact ? 34 : Math.max(60, height / 2 - 230);
+    const compact = height < 600;
 
-    this.add.text(cx, y, 'THE LAST GARDENER', { fontFamily: 'monospace', fontSize: compact ? '34px' : '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
-    y += 40 * gap;
-    this.add.text(cx, y, 'the plants have risen. hold the lawn until rescue', { fontFamily: 'monospace', fontSize: '16px', color: '#e8f5d8' }).setOrigin(0.5);
-    y += 46 * gap;
-    button(this, cx, y, '▶  START  (Enter)', () => this.start());
-    y += 46 * gap;
+    // Фон: газон, затемнённый по краям, и герои по бокам, если хватает места
+    this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0);
+    this.add.rectangle(0, 0, width, height, 0x0d1a06, 0.35).setOrigin(0);
+    if (width >= 980) {
+      const s = Math.min(1.9, height / 320);
+      this.add.image(cx - 360, height * 0.62, 'player').setScale(s * 1.4);
+      this.add.image(cx + 380, height * 0.58, 'oak').setScale(s * 0.75).setFlipX(true);
+      this.add.image(cx + 300, height * 0.86, 'sunflower').setScale(s);
+    }
+
+    let y = compact ? 40 : Math.max(70, height / 2 - 250);
+    this.add.text(cx, y, 'THE LAST GARDENER', textStyle(compact ? 44 : 60, C.gold, 9)).setOrigin(0.5);
+    y += compact ? 36 : 50;
+    this.add.text(cx, y, 'The plants have risen. Hold the lawn until rescue!', textStyle(compact ? 16 : 20, C.leaf, 4)).setOrigin(0.5);
+    y += compact ? 46 : 62;
+    button(this, cx, y, '▶  PLAY', () => this.start(), { size: compact ? 26 : 32, width: compact ? 200 : 240 });
+    y += compact ? 46 : 62;
+
     const best = `${Math.floor(save.best / 60)}:${String(save.best % 60).padStart(2, '0')}`;
-    this.add.text(cx, y, `coins: ${save.coins}    best: ${best}`, { fontFamily: 'monospace', fontSize: '18px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);
-    y += 38 * gap;
+    this.add.text(cx, y, `COINS ${save.coins}   •   BEST ${best}`, textStyle(compact ? 18 : 22, C.gold, 4)).setOrigin(0.5);
+    y += compact ? 30 : 40;
 
+    // Магазин: строки-плашки с уровнем в виде кружков
+    const rowW = Math.min(520, width - 32);
+    const rowH = compact ? 32 : 40;
+    const left = cx - rowW / 2;
     for (const key of Object.keys(meta) as MetaKey[]) {
       const cfg = meta[key];
       const lvl = save.meta[key] ?? 0;
       const cost = cfg.baseCost * (lvl + 1);
       const maxed = lvl >= cfg.max;
-      const bar = '■'.repeat(lvl) + '□'.repeat(cfg.max - lvl);
-      const label = `${cfg.name.padEnd(13)} ${bar}  ${cfg.desc.padEnd(18)} ${maxed ? 'MAX' : `${cost}c`}`;
-      button(this, Math.max(16, cx - 250), y, label, () => {
+      const canBuy = !maxed && save.coins >= cost;
+
+      const g = this.add.graphics();
+      drawPanel(g, left, y - rowH / 2, rowW, rowH, C.woodDark, 10);
+      const fs = compact ? 16 : 19;
+      this.add.text(left + 14, y, cfg.name, textStyle(fs)).setOrigin(0, 0.5);
+      const pipsX = left + rowW * 0.36;
+      for (let i = 0; i < cfg.max; i++) {
+        g.fillStyle(0x2b1608).fillCircle(pipsX + i * 14, y, 6);
+        g.fillStyle(i < lvl ? 0xffd84a : 0x5b4632).fillCircle(pipsX + i * 14, y, 4.5);
+      }
+      this.add.text(pipsX + cfg.max * 14 + 6, y, cfg.desc, textStyle(fs - 3, C.muted, 3)).setOrigin(0, 0.5);
+      const btnW = compact ? 74 : 86;
+      button(this, left + rowW - btnW / 2 - 4, y, maxed ? 'MAX' : `${cost} ¢`, () => {
         save.coins -= cost;
         save.meta[key] = lvl + 1;
         writeSave(save);
         this.scene.restart();
-      }, !maxed && save.coins >= cost, 0);
-      y += compact ? 41 : 46;
+      }, { enabled: canBuy, width: btnW, height: rowH - 8, size: fs - 2 });
+      y += rowH + (compact ? 9 : 12);
     }
 
     muteButton(this);
-    if (y < height - 10) this.add.text(cx, height - 16, 'move: WASD / arrows, or drag a finger anywhere', { fontFamily: 'monospace', fontSize: '14px', color: '#e8f5d8' }).setOrigin(0.5);
+    if (y < height - 20) this.add.text(cx, height - 18, 'Move: WASD / arrows  •  Phone: drag anywhere', textStyle(14, C.cream, 3)).setOrigin(0.5);
     this.input.keyboard!.once('keydown-ENTER', () => this.start());
+    this.input.keyboard!.once('keydown-SPACE', () => this.start());
   }
 
   private start() {

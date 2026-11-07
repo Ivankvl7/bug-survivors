@@ -142,7 +142,9 @@ export class Boot extends Phaser.Scene {
     g.generateTexture('leaf', 12, 6).destroy();
 
     // Ждём SDK площадки (облачные сохранения нужны уже в меню), но не дольше его таймаута
-    void platform.init().then(() => {
+    // Шрифт интерфейса должен загрузиться до первого текста, иначе Phaser нарисует запасной
+    const font = document.fonts ? document.fonts.load('32px "Lilita One"').catch(() => undefined) : Promise.resolve();
+    void Promise.all([platform.init(), font]).then(() => {
       platform.loadingStop();
       this.scene.start('Menu');
     });
