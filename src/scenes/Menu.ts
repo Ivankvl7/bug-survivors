@@ -15,17 +15,20 @@ export class Menu extends Phaser.Scene {
     const save = loadSave();
     const { width, height } = this.scale;
     const cx = width / 2;
-    let y = Math.max(60, height / 2 - 230);
+    // На низком экране (800x450 в окне CrazyGames) всё плотнее, чтобы магазин влез целиком
+    const compact = height < 560;
+    const gap = compact ? 0.78 : 1;
+    let y = compact ? 34 : Math.max(60, height / 2 - 230);
 
-    this.add.text(cx, y, 'THE LAST GARDENER', { fontFamily: 'monospace', fontSize: '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
-    y += 44;
+    this.add.text(cx, y, 'THE LAST GARDENER', { fontFamily: 'monospace', fontSize: compact ? '34px' : '44px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 6 }).setOrigin(0.5);
+    y += 40 * gap;
     this.add.text(cx, y, 'the plants have risen. hold the lawn until rescue', { fontFamily: 'monospace', fontSize: '16px', color: '#e8f5d8' }).setOrigin(0.5);
-    y += 50;
+    y += 46 * gap;
     button(this, cx, y, '▶  START  (Enter)', () => this.start());
-    y += 50;
+    y += 46 * gap;
     const best = `${Math.floor(save.best / 60)}:${String(save.best % 60).padStart(2, '0')}`;
     this.add.text(cx, y, `coins: ${save.coins}    best: ${best}`, { fontFamily: 'monospace', fontSize: '18px', color: '#ffe066', stroke: '#2b1d0e', strokeThickness: 4 }).setOrigin(0.5);
-    y += 40;
+    y += 38 * gap;
 
     for (const key of Object.keys(meta) as MetaKey[]) {
       const cfg = meta[key];
@@ -40,11 +43,11 @@ export class Menu extends Phaser.Scene {
         writeSave(save);
         this.scene.restart();
       }, !maxed && save.coins >= cost, 0);
-      y += 46;
+      y += compact ? 41 : 46;
     }
 
     muteButton(this);
-    this.add.text(cx, height - 24, 'move: WASD / arrows, or drag a finger anywhere', { fontFamily: 'monospace', fontSize: '14px', color: '#e8f5d8' }).setOrigin(0.5);
+    if (y < height - 10) this.add.text(cx, height - 16, 'move: WASD / arrows, or drag a finger anywhere', { fontFamily: 'monospace', fontSize: '14px', color: '#e8f5d8' }).setOrigin(0.5);
     this.input.keyboard!.once('keydown-ENTER', () => this.start());
   }
 

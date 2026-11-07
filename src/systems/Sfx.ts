@@ -24,8 +24,8 @@ class SfxEngine {
       // нет доступа к localStorage: звук по умолчанию включён
     }
     const unlock = () => this.ensure();
-    window.addEventListener('pointerdown', unlock, { once: false });
-    window.addEventListener('keydown', unlock, { once: false });
+    // iOS будит звук только внутри touchend/click, поэтому слушаем все жесты
+    for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock);
   }
 
   private ensure(): AudioContext | null {

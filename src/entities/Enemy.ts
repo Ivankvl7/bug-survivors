@@ -14,12 +14,21 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   xp = 1;
   boss = false;
   orbitHitAt = 0; // когда в последний раз задели лезвия газонокосилки
+  private baseScale = 1;
+  private phase = 0; // у каждого свой такт шага, чтобы толпа не качалась в унисон
+  private spawnedAt = 0;
+  private hitAt = -1000;
 
   spawn(type: EnemyType, x: number, y: number, hpMul = 1) {
     const cfg = ENEMY_TYPES[type];
     this.setTexture(cfg.texture);
     this.enableBody(true, x, y, true, true);
     this.setScale(cfg.scale);
+    this.baseScale = cfg.scale;
+    this.phase = Math.random() * Math.PI * 2;
+    this.spawnedAt = this.scene.time.now;
+    this.hitAt = -1000;
+    this.rotation = 0;
     // хитбокс меньше картинки: прозрачные края и торчащие листья не должны ранить
     this.body!.setSize(this.width * 0.7, this.height * 0.7, true);
     this.hp = this.maxHp = Math.ceil(cfg.hp * hpMul);
@@ -37,7 +46,31 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX((this.body?.velocity.x ?? 0) < 0);
   }
 
+  // Анимация кодом, без покадровых спрайтов: вперевалку, сплющивание на шаге,
+  // появление «из земли» и отдача от удара. Считается каждый кадр, это дёшево.
+  animate(now: number) {
+    // частота шага зависит от скорости: грибы семенят, мухоловка и дуб топают
+    const freq = 0.004 + this.speed * 0.00009;
+    const s = Math.sin(now * freq + this.phase);
+    const step = Math.abs(s);
+    let sx = 1 - step * 0.07;
+    let sy = 1 + step * 0.09;
+    // удар: короткое сплющивание 120 мс
+    const sinceHit = now - this.hitAt;
+    if (sinceHit < 120) {
+      const k = 1 - sinceHit / 120;
+      sx += 0.25 * k;
+      sy -= 0.2 * k;
+    }
+    // появление: вырастает из земли за 250 мс с лёгким перескоком
+    const grow = Math.min(1, (now - this.spawnedAt) / 250);
+    const pop = grow < 1 ? Phaser.Math.Easing.Back.Out(grow) : 1;
+    this.setScale(this.baseScale * sx * pop, this.baseScale * sy * pop);
+    this.rotation = s * (this.boss ? 0.05 : 0.12);
+  }
+
   hit(damage: number): boolean {
+    this.hitAt = this.scene.time.now;
     this.hp -= damage;
     this.setTintFill(0xffffff);
     this.scene.time.delayedCall(60, () => this.active && this.clearTint());
