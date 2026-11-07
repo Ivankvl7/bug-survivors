@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import enemies from '../data/enemies.json';
 
 export type EnemyType = keyof typeof enemies;
-export type EnemyCfg = { texture: string; hp: number; speed: number; damage: number; xp: number; fromSec: number; scale: number; boss?: boolean; pack?: number; explode?: boolean };
+export type EnemyCfg = { texture: string; hp: number; speed: number; damage: number; xp: number; fromSec: number; scale: number; boss?: boolean; pack?: number };
 export const ENEMY_TYPES = enemies as Record<EnemyType, EnemyCfg>;
 const ELITE_TINT = 0xffc95c;
 
@@ -15,8 +15,6 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   xp = 1;
   boss = false;
   elite = false; // мини-босс: крупнее, толще, из него падает сундук
-  explode = false; // тыква: подбегает, шипит фитилём и взрывается
-  fuseAt = 0; // когда подожгли фитиль, 0 — не горит
   orbitHitAt = 0; // когда в последний раз задели лезвия газонокосилки
   private baseScale = 1;
   private phase = 0; // у каждого свой такт шага, чтобы толпа не качалась в унисон
@@ -42,18 +40,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.damage = cfg.damage * (elite ? 2 : 1);
     this.xp = cfg.xp * (elite ? 10 : 1);
     this.boss = !!cfg.boss;
-    this.explode = !!cfg.explode;
-    this.fuseAt = 0;
     this.orbitHitAt = 0;
     this.setDepth(this.boss ? 9 : elite ? 7 : 5);
     this.restoreTint();
   }
 
   chase(target: Phaser.Types.Math.Vector2Like) {
-    if (this.fuseAt) {
-      this.setVelocity(0, 0); // фитиль горит: тыква замерла и раздувается
-      return;
-    }
     this.scene.physics.moveToObject(this, target, this.speed);
     this.setFlipX((this.body?.velocity.x ?? 0) < 0);
   }
@@ -77,15 +69,6 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     // появление: вырастает из земли за 250 мс с лёгким перескоком
     const grow = Math.min(1, (now - this.spawnedAt) / 250);
     const pop = grow < 1 ? Phaser.Math.Easing.Back.Out(grow) : 1;
-    if (this.fuseAt) {
-      // раздувается и мигает красным перед взрывом
-      const k = Math.min(1, (now - this.fuseAt) / 700);
-      sx = sy = 1 + k * 0.35;
-      if (sinceHit > 60) {
-        if (Math.floor((now - this.fuseAt) / 90) % 2) this.setTint(0xff4a3a);
-        else this.restoreTint();
-      }
-    }
     this.setScale(this.baseScale * sx * pop, this.baseScale * sy * pop);
     this.rotation = s * (this.boss || this.elite ? 0.08 : 0.22);
     // подпрыгивание на каждом шаге: сдвигаем точку привязки картинки, позиция в физике не меняется
