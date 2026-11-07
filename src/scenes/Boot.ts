@@ -161,6 +161,13 @@ export class Boot extends Phaser.Scene {
     g.fillStyle(0xcfd8dc).fillRect(3, 19, 7, 6).fillRect(20, 19, 7, 6);
     g.generateTexture('pk-magnet', 30, 28).clear();
 
+    // Бомба: чёрный шар с фитилём и искрой
+    g.fillStyle(OUTLINE).fillCircle(14, 18, 12);
+    g.fillStyle(0x37474f).fillCircle(14, 18, 10);
+    g.fillStyle(0x90a4ae).fillCircle(10, 14, 3);
+    g.fillStyle(0x8d6e63).fillRect(18, 3, 3, 6);
+    g.fillStyle(0xffca28).fillCircle(21, 3, 3);
+    g.generateTexture('pk-bomb', 28, 30).clear();
 
     // Частицы: белая точка (красится тинтом) и листик для разлетающихся растений
     g.fillStyle(0xffffff).fillCircle(4, 4, 4);

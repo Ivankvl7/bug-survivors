@@ -31,7 +31,14 @@ export type RunResult = {
 
 const ELITE_EVERY_SEC = 120; // мини-босс каждые 2 минуты
 const PICKUP_EVERY_SEC = 35; // предмет на газоне примерно раз в полминуты
-type PickupKind = 'pk-heal' | 'pk-magnet';
+type PickupKind = 'pk-heal' | 'pk-magnet' | 'pk-bomb';
+// Что выпадет на газоне: магнит обычно, аптечка пореже, бомба совсем редко
+const PICKUP_WEIGHTS: [PickupKind, number][] = [['pk-magnet', 70], ['pk-heal', 25], ['pk-bomb', 5]];
+function rollPickup(): PickupKind {
+  let r = Math.random() * 100;
+  for (const [kind, w] of PICKUP_WEIGHTS) if ((r -= w) < 0) return kind;
+  return 'pk-magnet';
+}
 
 export class Game extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
@@ -169,7 +176,7 @@ export class Game extends Phaser.Scene {
     }
     if (elapsedSec >= this.nextPickupAt) {
       this.nextPickupAt += PICKUP_EVERY_SEC;
-      this.spawnPickup(Phaser.Utils.Array.GetRandom(['pk-heal', 'pk-magnet'] as PickupKind[]));
+      this.spawnPickup(rollPickup());
     }
     this.animatePickups();
     this.spawner.update(delta, elapsedSec, this.player);
@@ -252,7 +259,7 @@ export class Game extends Phaser.Scene {
     }
     // из мини-босса падает сундук, из обычных растений изредка предмет
     if (enemy.elite) this.spawnPickupAt('chest', enemy.x, enemy.y);
-    else if (!enemy.boss && Math.random() < 0.004) this.spawnPickupAt(Phaser.Utils.Array.GetRandom(['pk-heal', 'pk-magnet']), enemy.x, enemy.y);
+    else if (!enemy.boss && Math.random() < 0.004) this.spawnPickupAt(rollPickup(), enemy.x, enemy.y);
     const wasBoss = enemy.boss;
     enemy.die();
     if (wasBoss) this.endRun(true, true); // срубил древний дуб — газон спасён досрочно
@@ -317,6 +324,19 @@ export class Game extends Phaser.Scene {
         sfx.play('levelup');
         this.fx.flash(0x7fd8ff, 0.25, 250);
         break;
+      case 'pk-bomb': {
+        // бомба: всё обычное на экране срезано, мини-боссу и дубу просто больно
+        sfx.play('boss');
+        this.cameras.main.shake(300, 0.012);
+        this.fx.flash(0xffffff, 0.6, 350);
+        const reach = Math.hypot(this.scale.width, this.scale.height) / 2;
+        for (const obj of [...this.enemies.getChildren()]) {
+          const e = obj as Enemy;
+          if (!e.active || Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) > reach) continue;
+          this.damageEnemy(e, e.boss || e.elite ? 60 : 99999);
+        }
+        break;
+      }
     }
   }
 
