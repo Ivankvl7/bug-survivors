@@ -29,6 +29,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.spawnedAt = this.scene.time.now;
     this.hitAt = -1000;
     this.rotation = 0;
+    this.setOrigin(0.5, 0.5);
     // хитбокс меньше картинки: прозрачные края и торчащие листья не должны ранить
     this.body!.setSize(this.width * 0.7, this.height * 0.7, true);
     this.hp = this.maxHp = Math.ceil(cfg.hp * hpMul);
@@ -53,8 +54,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const freq = 0.004 + this.speed * 0.00009;
     const s = Math.sin(now * freq + this.phase);
     const step = Math.abs(s);
-    let sx = 1 - step * 0.07;
-    let sy = 1 + step * 0.09;
+    let sx = 1 - step * 0.12;
+    let sy = 1 + step * 0.15;
     // удар: короткое сплющивание 120 мс
     const sinceHit = now - this.hitAt;
     if (sinceHit < 120) {
@@ -66,7 +67,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const grow = Math.min(1, (now - this.spawnedAt) / 250);
     const pop = grow < 1 ? Phaser.Math.Easing.Back.Out(grow) : 1;
     this.setScale(this.baseScale * sx * pop, this.baseScale * sy * pop);
-    this.rotation = s * (this.boss ? 0.05 : 0.12);
+    this.rotation = s * (this.boss ? 0.08 : 0.22);
+    // подпрыгивание на каждом шаге: сдвигаем точку привязки картинки, позиция в физике не меняется
+    this.setOrigin(0.5, 0.5 + step * (this.boss ? 0.04 : 0.1));
   }
 
   hit(damage: number): boolean {
