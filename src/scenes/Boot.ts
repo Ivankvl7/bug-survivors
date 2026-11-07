@@ -137,6 +137,38 @@ export class Boot extends Phaser.Scene {
     }
     g.generateTexture('weeds', 64, 64).clear();
 
+    // Сундук из мини-босса: дерево, золотые полосы и замок
+    g.fillStyle(OUTLINE).fillRoundedRect(0, 4, 40, 32, 6);
+    g.fillStyle(0x8d5524).fillRoundedRect(2, 6, 36, 28, 5);
+    g.fillStyle(0xa86b32).fillRoundedRect(2, 6, 36, 11, { tl: 5, tr: 5, bl: 0, br: 0 });
+    g.fillStyle(OUTLINE).fillRect(2, 16, 36, 2);
+    g.fillStyle(0xffc93c).fillRect(8, 6, 4, 28).fillRect(28, 6, 4, 28);
+    g.fillStyle(0xffc93c).fillRoundedRect(16, 13, 8, 10, 2);
+    g.fillStyle(OUTLINE).fillRect(19, 17, 2, 3);
+    g.generateTexture('chest', 40, 38).clear();
+
+    // Аптечка: белая коробка с красным крестом
+    g.fillStyle(OUTLINE).fillRoundedRect(0, 0, 30, 26, 6);
+    g.fillStyle(0xfafafa).fillRoundedRect(2, 2, 26, 22, 5);
+    g.fillStyle(0xe53935).fillRect(12, 6, 6, 14).fillRect(8, 10, 14, 6);
+    g.generateTexture('pk-heal', 30, 26).clear();
+
+    // Магнит: красная подкова с серебряными концами
+    g.lineStyle(9, OUTLINE).beginPath().arc(15, 13, 9, Math.PI, 0, false).strokePath();
+    g.lineStyle(6, 0xe53935).beginPath().arc(15, 13, 9, Math.PI, 0, false).strokePath();
+    g.fillStyle(OUTLINE).fillRect(2, 12, 9, 14).fillRect(19, 12, 9, 14);
+    g.fillStyle(0xe53935).fillRect(3, 12, 7, 7).fillRect(20, 12, 7, 7);
+    g.fillStyle(0xcfd8dc).fillRect(3, 19, 7, 6).fillRect(20, 19, 7, 6);
+    g.generateTexture('pk-magnet', 30, 28).clear();
+
+    // Бомба: чёрный шар с фитилём и искрой
+    g.fillStyle(OUTLINE).fillCircle(14, 18, 12);
+    g.fillStyle(0x37474f).fillCircle(14, 18, 10);
+    g.fillStyle(0x90a4ae).fillCircle(10, 14, 3);
+    g.fillStyle(0x8d6e63).fillRect(18, 3, 3, 6);
+    g.fillStyle(0xffca28).fillCircle(21, 3, 3);
+    g.generateTexture('pk-bomb', 28, 30).clear();
+
     // Частицы: белая точка (красится тинтом) и листик для разлетающихся растений
     g.fillStyle(0xffffff).fillCircle(4, 4, 4);
     g.generateTexture('spark', 8, 8).clear();

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import meta from '../data/meta.json';
+import { AWARDS } from '../systems/Awards';
 import { loadSave, writeSave } from '../systems/Save';
 import { button, muteButton } from '../ui/button';
 import { C, drawPanel, textStyle } from '../ui/theme';
@@ -83,6 +84,7 @@ export class Menu extends Phaser.Scene {
     }
 
     muteButton(this);
+    button(this, 16, 32, `★ ${save.awards.length}/${AWARDS.length}`, () => this.scene.start('Awards'), { size: 18, height: 40, originX: 0 });
     if (y < height - 20) this.add.text(cx, height - 18, 'Move: WASD / arrows  •  Phone: drag anywhere', textStyle(14, C.cream, 3)).setOrigin(0.5);
     this.input.keyboard!.once('keydown-ENTER', () => this.start());
     this.input.keyboard!.once('keydown-SPACE', () => this.start());

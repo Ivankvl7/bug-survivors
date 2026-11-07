@@ -4,6 +4,7 @@ import enemies from '../data/enemies.json';
 export type EnemyType = keyof typeof enemies;
 export type EnemyCfg = { texture: string; hp: number; speed: number; damage: number; xp: number; fromSec: number; scale: number; boss?: boolean };
 export const ENEMY_TYPES = enemies as Record<EnemyType, EnemyCfg>;
+const ELITE_TINT = 0xffc95c;
 
 // Один класс на всех врагов, различия задаются данными из enemies.json
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
@@ -13,18 +14,20 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   damage = 0;
   xp = 1;
   boss = false;
+  elite = false; // мини-босс: крупнее, толще, из него падает сундук
   orbitHitAt = 0; // когда в последний раз задели лезвия газонокосилки
   private baseScale = 1;
   private phase = 0; // у каждого свой такт шага, чтобы толпа не качалась в унисон
   private spawnedAt = 0;
   private hitAt = -1000;
 
-  spawn(type: EnemyType, x: number, y: number, hpMul = 1) {
+  spawn(type: EnemyType, x: number, y: number, hpMul = 1, elite = false) {
     const cfg = ENEMY_TYPES[type];
     this.setTexture(cfg.texture);
     this.enableBody(true, x, y, true, true);
-    this.setScale(cfg.scale);
-    this.baseScale = cfg.scale;
+    this.elite = elite;
+    this.baseScale = cfg.scale * (elite ? 1.9 : 1);
+    this.setScale(this.baseScale);
     this.phase = Math.random() * Math.PI * 2;
     this.spawnedAt = this.scene.time.now;
     this.hitAt = -1000;
@@ -32,14 +35,14 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setOrigin(0.5, 0.5);
     // хитбокс меньше картинки: прозрачные края и торчащие листья не должны ранить
     this.body!.setSize(this.width * 0.7, this.height * 0.7, true);
-    this.hp = this.maxHp = Math.ceil(cfg.hp * hpMul);
-    this.speed = cfg.speed;
-    this.damage = cfg.damage;
-    this.xp = cfg.xp;
+    this.hp = this.maxHp = Math.ceil(cfg.hp * hpMul * (elite ? 25 : 1));
+    this.speed = cfg.speed * (elite ? 0.8 : 1);
+    this.damage = cfg.damage * (elite ? 2 : 1);
+    this.xp = cfg.xp * (elite ? 10 : 1);
     this.boss = !!cfg.boss;
     this.orbitHitAt = 0;
-    this.setDepth(this.boss ? 9 : 5);
-    this.clearTint();
+    this.setDepth(this.boss ? 9 : elite ? 7 : 5);
+    this.restoreTint();
   }
 
   chase(target: Phaser.Types.Math.Vector2Like) {
@@ -67,7 +70,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const grow = Math.min(1, (now - this.spawnedAt) / 250);
     const pop = grow < 1 ? Phaser.Math.Easing.Back.Out(grow) : 1;
     this.setScale(this.baseScale * sx * pop, this.baseScale * sy * pop);
-    this.rotation = s * (this.boss ? 0.08 : 0.22);
+    this.rotation = s * (this.boss || this.elite ? 0.08 : 0.22);
     // подпрыгивание на каждом шаге: сдвигаем точку привязки картинки, позиция в физике не меняется
     this.setOrigin(0.5, 0.5 + step * (this.boss ? 0.04 : 0.1));
   }
@@ -76,8 +79,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.hitAt = this.scene.time.now;
     this.hp -= damage;
     this.setTintFill(0xffffff);
-    this.scene.time.delayedCall(60, () => this.active && this.clearTint());
+    this.scene.time.delayedCall(60, () => this.active && this.restoreTint());
     return this.hp <= 0;
+  }
+
+  private restoreTint() {
+    if (this.elite) this.setTint(ELITE_TINT);
+    else this.clearTint();
   }
 
   die() {

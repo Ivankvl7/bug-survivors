@@ -18,12 +18,26 @@ import type { ReviveData } from './Revive';
 
 const RUN_SECONDS = 10 * 60; // продержаться до прихода помощи
 
-export type RunResult = { won: boolean; seconds: number; kills: number; level: number; bossKilled: boolean };
+export type RunResult = {
+  won: boolean;
+  seconds: number;
+  kills: number;
+  level: number;
+  bossKilled: boolean;
+  revived: boolean;
+  evolutions: number;
+  chests: number;
+};
+
+const ELITE_EVERY_SEC = 120; // мини-босс каждые 2 минуты
+const PICKUP_EVERY_SEC = 35; // предмет на газоне примерно раз в полминуты
+type PickupKind = 'pk-heal' | 'pk-magnet' | 'pk-bomb';
 
 export class Game extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private enemies!: Phaser.Physics.Arcade.Group;
   private gems!: Phaser.Physics.Arcade.Group;
+  private pickups!: Phaser.Physics.Arcade.Group;
   private spawner!: Spawner;
   private weapons!: Weapons;
   private bg!: Phaser.GameObjects.TileSprite;
@@ -51,6 +65,12 @@ export class Game extends Phaser.Scene {
   private bossSpawned = false;
   private over = false;
   private revived = false;
+  private evolutions = 0;
+  private chests = 0;
+  private chestRewards = 0;
+  private nextEliteAt = ELITE_EVERY_SEC;
+  private nextPickupAt = PICKUP_EVERY_SEC;
+  private magnetUntil = 0;
   private dying = false;
 
   constructor() {
@@ -73,6 +93,12 @@ export class Game extends Phaser.Scene {
     this.bossSpawned = false;
     this.over = false;
     this.revived = false;
+    this.evolutions = 0;
+    this.chests = 0;
+    this.chestRewards = 0;
+    this.nextEliteAt = ELITE_EVERY_SEC;
+    this.nextPickupAt = PICKUP_EVERY_SEC;
+    this.magnetUntil = 0;
     this.dying = false;
 
     const { width, height } = this.scale;
@@ -96,6 +122,8 @@ export class Game extends Phaser.Scene {
     this.physics.add.overlap(this.weapons.orbiters, this.enemies, (_c, e) => this.weapons.handleOrbitHit(e as Enemy, this.time.now));
     this.physics.add.overlap(this.player, this.enemies, (_p, e) => this.onPlayerHit(e as Enemy));
     this.physics.add.overlap(this.player, this.gems, (_p, g) => this.onPickGem(g as Phaser.Physics.Arcade.Image));
+    this.pickups = this.physics.add.group({ maxSize: 12 });
+    this.physics.add.overlap(this.player, this.pickups, (_p, it) => this.onPickItem(it as Phaser.Physics.Arcade.Image));
 
     const kb = this.input.keyboard!;
     this.keys = {
@@ -135,6 +163,15 @@ export class Game extends Phaser.Scene {
     this.weeds.setAlpha(Math.min(1, elapsedSec / waves.bossAtSec));
 
     if (!this.bossSpawned && elapsedSec >= waves.bossAtSec) this.spawnBoss();
+    if (elapsedSec >= this.nextEliteAt) {
+      this.nextEliteAt += ELITE_EVERY_SEC;
+      if (!this.bossSpawned) this.spawnElite(elapsedSec);
+    }
+    if (elapsedSec >= this.nextPickupAt) {
+      this.nextPickupAt += PICKUP_EVERY_SEC;
+      this.spawnPickup(Phaser.Utils.Array.GetRandom(['pk-heal', 'pk-magnet', 'pk-bomb'] as PickupKind[]));
+    }
+    this.animatePickups();
     this.spawner.update(delta, elapsedSec, this.player);
     this.weapons.update(this.time.now, delta, this.player, this.facing);
 
@@ -148,7 +185,7 @@ export class Game extends Phaser.Scene {
     this.attractGems();
     this.drawHud(elapsedSec);
 
-    if (this.pendingLevelUps > 0) this.openLevelUp();
+    if (this.pendingLevelUps > 0 || this.chestRewards > 0) this.openLevelUp();
   }
 
   private movePlayer() {
@@ -213,9 +250,87 @@ export class Game extends Phaser.Scene {
       gem.setData('xp', enemy.xp);
       gem.setScale(enemy.boss ? 2.5 : 1);
     }
+    // из мини-босса падает сундук, из обычных растений изредка предмет
+    if (enemy.elite) this.spawnPickupAt('chest', enemy.x, enemy.y);
+    else if (!enemy.boss && Math.random() < 0.004) this.spawnPickupAt(Phaser.Utils.Array.GetRandom(['pk-heal', 'pk-magnet', 'pk-bomb']), enemy.x, enemy.y);
     const wasBoss = enemy.boss;
     enemy.die();
     if (wasBoss) this.endRun(true, true); // срубил древний дуб — газон спасён досрочно
+  }
+
+  private spawnElite(elapsedSec: number) {
+    if (!this.spawner.spawnElite(this.player, elapsedSec)) return;
+    sfx.play('boss');
+    this.banner('A GIANT PLANT APPEARS!', C.gold);
+  }
+
+  private banner(text: string, color: string) {
+    const { width, height } = this.scale;
+    const t = this.add.text(width / 2, height / 3, text, textStyle(Math.min(38, width / 18), color, 7)).setOrigin(0.5).setScrollFactor(0).setDepth(100);
+    this.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 700, onComplete: () => t.destroy() });
+  }
+
+  // Предмет появляется недалеко от игрока, но не под ногами
+  private spawnPickup(kind: PickupKind) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Phaser.Math.Between(180, 320);
+    this.spawnPickupAt(kind, this.player.x + Math.cos(a) * r, this.player.y + Math.sin(a) * r);
+  }
+
+  private spawnPickupAt(kind: PickupKind | 'chest', x: number, y: number) {
+    const it = this.pickups.get(x, y, kind) as Phaser.Physics.Arcade.Image | null;
+    if (!it) return;
+    it.setTexture(kind).enableBody(true, x, y, true, true).setDepth(6).setData('kind', kind).setData('born', this.time.now);
+    it.setScale(0);
+    this.tweens.add({ targets: it, scale: 1, duration: 300, ease: 'Back.Out' });
+  }
+
+  private animatePickups() {
+    const t = this.time.now;
+    for (const obj of this.pickups.getChildren()) {
+      const it = obj as Phaser.Physics.Arcade.Image;
+      if (!it.active || t - (it.getData('born') as number) < 300) continue;
+      it.setScale(1 + Math.sin(t * 0.008) * 0.1);
+      it.rotation = Math.sin(t * 0.004) * 0.15;
+    }
+  }
+
+  private onPickItem(it: Phaser.Physics.Arcade.Image) {
+    if (!it.active) return;
+    const kind = it.getData('kind') as PickupKind | 'chest';
+    it.disableBody(true, true);
+    this.fx.ring(this.player.x, this.player.y, 0xffffff);
+    switch (kind) {
+      case 'chest':
+        this.chests++;
+        this.chestRewards++;
+        sfx.play('win');
+        this.fx.flash(0xffd84a, 0.35, 300);
+        break;
+      case 'pk-heal':
+        this.hp = Math.min(this.stats.maxHp, this.hp + this.stats.maxHp * 0.4);
+        sfx.play('levelup');
+        this.fx.flash(0x66ff66, 0.25, 250);
+        break;
+      case 'pk-magnet':
+        this.magnetUntil = this.time.now + 2500; // все семена на карте летят к игроку
+        sfx.play('levelup');
+        this.fx.flash(0x7fd8ff, 0.25, 250);
+        break;
+      case 'pk-bomb': {
+        // бомба: всё обычное на экране срезано, мини-боссу и дубу просто больно
+        sfx.play('boss');
+        this.cameras.main.shake(300, 0.012);
+        this.fx.flash(0xffffff, 0.6, 350);
+        const reach = Math.hypot(this.scale.width, this.scale.height) / 2;
+        for (const obj of [...this.enemies.getChildren()]) {
+          const e = obj as Enemy;
+          if (!e.active || Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) > reach) continue;
+          this.damageEnemy(e, e.boss || e.elite ? 60 : 99999);
+        }
+        break;
+      }
+    }
   }
 
   private spawnBoss() {
@@ -277,7 +392,7 @@ export class Game extends Phaser.Scene {
     // Взрывная волна: обычные растения вокруг сметает, босса нет
     for (const obj of this.enemies.getChildren()) {
       const e = obj as Enemy;
-      if (e.active && !e.boss && Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 260) {
+      if (e.active && !e.boss && !e.elite && Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 260) {
         this.fx.burst(e.x, e.y, e.texture.key);
         e.die();
       }
@@ -308,10 +423,12 @@ export class Game extends Phaser.Scene {
   }
 
   private openLevelUp() {
+    const fromChest = this.chestRewards > 0;
     const options = rollUpgrades(this.weapons, this.passives);
     if (options.length === 0) {
       // всё прокачано до максимума: просто лечим
       this.pendingLevelUps = 0;
+      this.chestRewards = 0;
       this.hp = Math.min(this.stats.maxHp, this.hp + 30);
       return;
     }
@@ -319,10 +436,12 @@ export class Game extends Phaser.Scene {
     platform.gameplayStop();
     const data: LevelUpData = {
       level: this.level - this.pendingLevelUps + 1,
+      title: fromChest ? 'TREASURE CHEST!' : undefined,
       options,
       onPick: (o) => {
         this.applyUpgrade(o);
-        this.pendingLevelUps--;
+        if (fromChest) this.chestRewards--;
+        else this.pendingLevelUps--;
         this.scene.stop('LevelUp');
         this.scene.resume();
         platform.gameplayStart();
@@ -334,6 +453,14 @@ export class Game extends Phaser.Scene {
   private applyUpgrade(o: UpgradeOption) {
     if (o.kind === 'weapon') {
       this.weapons.addOrUpgrade(o.id);
+      return;
+    }
+    if (o.kind === 'evolve') {
+      this.weapons.evolve(o.from, o.id);
+      this.evolutions++;
+      sfx.play('win');
+      this.fx.flash(0xffd84a, 0.45, 400);
+      this.fx.ring(this.player.x, this.player.y, 0xffd84a);
       return;
     }
     const cfg = PASSIVES[o.id];
@@ -348,7 +475,8 @@ export class Game extends Phaser.Scene {
       if (!g.active) continue;
       g.rotation = Math.sin(this.time.now * 0.006 + g.x * 0.05) * 0.35; // семена покачиваются
       const d = Phaser.Math.Distance.Between(g.x, g.y, this.player.x, this.player.y);
-      if (d < this.stats.magnet) this.physics.moveToObject(g, this.player, 360);
+      if (this.time.now < this.magnetUntil) this.physics.moveToObject(g, this.player, 700);
+      else if (d < this.stats.magnet) this.physics.moveToObject(g, this.player, 360);
       else g.setVelocity(0, 0);
     }
   }
@@ -380,7 +508,16 @@ export class Game extends Phaser.Scene {
     sfx.play(won ? 'win' : 'lose');
     platform.gameplayStop();
     if (won) platform.happytime();
-    const result: RunResult = { won, seconds: Math.floor(this.elapsedMs / 1000), kills: this.kills, level: this.level, bossKilled };
+    const result: RunResult = {
+      won,
+      seconds: Math.floor(this.elapsedMs / 1000),
+      kills: this.kills,
+      level: this.level,
+      bossKilled,
+      revived: this.revived,
+      evolutions: this.evolutions,
+      chests: this.chests,
+    };
     this.scene.start('GameOver', result);
   }
 }

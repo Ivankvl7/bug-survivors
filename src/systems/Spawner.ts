@@ -28,6 +28,12 @@ export class Spawner {
     }
   }
 
+  // Мини-босс: случайный из уже открытых видов, золотистый и огромный
+  spawnElite(center: Phaser.Types.Math.Vector2Like, elapsedSec: number): Enemy | null {
+    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && ENEMY_TYPES[t].fromSec <= elapsedSec);
+    return this.spawnAtEdge(Phaser.Utils.Array.GetRandom(available), center, this.hpMul(elapsedSec), true);
+  }
+
   spawnBoss(center: Phaser.Types.Math.Vector2Like): Enemy | null {
     return this.spawnAtEdge('oak', center, 1);
   }
@@ -36,13 +42,13 @@ export class Spawner {
     return 1 + (elapsedSec / 60) * waves.hpGrowthPerMin;
   }
 
-  private spawnAtEdge(type: EnemyType, center: Phaser.Types.Math.Vector2Like, hpMul: number): Enemy | null {
+  private spawnAtEdge(type: EnemyType, center: Phaser.Types.Math.Vector2Like, hpMul: number, elite = false): Enemy | null {
     const enemy = this.enemies.get() as Enemy | null;
     if (!enemy) return null; // пул заполнен
     const cam = this.scene.cameras.main;
     const radius = Math.hypot(cam.width, cam.height) / 2 + 40; // сразу за краем экрана
     const angle = Math.random() * Math.PI * 2;
-    enemy.spawn(type, center.x! + Math.cos(angle) * radius, center.y! + Math.sin(angle) * radius, hpMul);
+    enemy.spawn(type, center.x! + Math.cos(angle) * radius, center.y! + Math.sin(angle) * radius, hpMul, elite);
     return enemy;
   }
 }
