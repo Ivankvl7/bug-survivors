@@ -24,13 +24,14 @@ export class Spawner {
     });
     const hpMul = this.hpMul(elapsedSec);
     for (let i = 0; i < batch; i++) {
-      if (!this.spawnAtEdge(Phaser.Utils.Array.GetRandom(available), center, hpMul)) return;
+      const type = Phaser.Utils.Array.GetRandom(available);
+      if (!this.spawnAtEdge(type, center, hpMul, false, ENEMY_TYPES[type].pack ?? 1)) return;
     }
   }
 
   // Мини-босс: случайный из уже открытых видов, золотистый и огромный
   spawnElite(center: Phaser.Types.Math.Vector2Like, elapsedSec: number): Enemy | null {
-    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && ENEMY_TYPES[t].fromSec <= elapsedSec);
+    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && !ENEMY_TYPES[t].explode && ENEMY_TYPES[t].fromSec <= elapsedSec);
     return this.spawnAtEdge(Phaser.Utils.Array.GetRandom(available), center, this.hpMul(elapsedSec), true);
   }
 
@@ -42,13 +43,22 @@ export class Spawner {
     return 1 + (elapsedSec / 60) * waves.hpGrowthPerMin;
   }
 
-  private spawnAtEdge(type: EnemyType, center: Phaser.Types.Math.Vector2Like, hpMul: number, elite = false): Enemy | null {
-    const enemy = this.enemies.get() as Enemy | null;
-    if (!enemy) return null; // пул заполнен
+  // pack > 1: стайка (плющ) вылезает кучкой в одной точке
+  private spawnAtEdge(type: EnemyType, center: Phaser.Types.Math.Vector2Like, hpMul: number, elite = false, pack = 1): Enemy | null {
     const cam = this.scene.cameras.main;
     const radius = Math.hypot(cam.width, cam.height) / 2 + 40; // сразу за краем экрана
     const angle = Math.random() * Math.PI * 2;
-    enemy.spawn(type, center.x! + Math.cos(angle) * radius, center.y! + Math.sin(angle) * radius, hpMul, elite);
-    return enemy;
+    const x = center.x! + Math.cos(angle) * radius;
+    const y = center.y! + Math.sin(angle) * radius;
+    let first: Enemy | null = null;
+    for (let i = 0; i < pack; i++) {
+      const enemy = this.enemies.get() as Enemy | null;
+      if (!enemy) break; // пул заполнен
+      const ox = i === 0 ? 0 : Phaser.Math.Between(-40, 40);
+      const oy = i === 0 ? 0 : Phaser.Math.Between(-40, 40);
+      enemy.spawn(type, x + ox, y + oy, hpMul, elite);
+      first ??= enemy;
+    }
+    return first;
   }
 }
