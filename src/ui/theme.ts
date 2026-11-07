@@ -42,3 +42,16 @@ export function drawBar(g: Phaser.GameObjects.Graphics, x: number, y: number, w:
     g.fillStyle(color).fillCircle(x + r, y + r, r * (fw / h));
   }
 }
+
+// Пятиконечная звезда: золотая, если получена, иначе тёмная
+export function drawStar(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number, filled: boolean) {
+  const pts: Phaser.Math.Vector2[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    pts.push(new Phaser.Math.Vector2(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr));
+  }
+  g.fillStyle(C.outline).fillPoints(pts.map((p) => new Phaser.Math.Vector2(cx + (p.x - cx) * 1.18, cy + (p.y - cy) * 1.18 + 2)), true);
+  g.fillStyle(filled ? 0xffd84a : 0x4a3a2a).fillPoints(pts, true);
+  if (filled) g.fillStyle(0xffffff, 0.35).fillCircle(cx - r * 0.2, cy - r * 0.25, r * 0.18);
+}

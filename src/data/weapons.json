@@ -185,5 +185,95 @@
         "pierce": 99
       }
     ]
+  },
+  "goldshears": {
+    "name": "Golden Shears",
+    "desc": "EVOLUTION: a fan of golden shears that cut through rows of plants",
+    "kind": "projectile",
+    "texture": "shears",
+    "tint": "ffd84a",
+    "evolvesFrom": "shears",
+    "requires": "tea",
+    "speed": 520,
+    "lifetimeMs": 1500,
+    "levels": [
+      {
+        "damage": 9,
+        "cooldownMs": 320,
+        "count": 5,
+        "pierce": 4
+      }
+    ]
+  },
+  "tornado": {
+    "name": "Lawn Tornado",
+    "desc": "EVOLUTION: a storm of blades spinning wide around you",
+    "kind": "orbit",
+    "texture": "blade",
+    "tint": "9be7ff",
+    "evolvesFrom": "mower",
+    "requires": "turbo",
+    "rotationSpeed": 5,
+    "hitCooldownMs": 250,
+    "levels": [
+      {
+        "damage": 8,
+        "count": 8,
+        "radius": 125
+      }
+    ]
+  },
+  "swamp": {
+    "name": "Toxic Swamp",
+    "desc": "EVOLUTION: a huge poison pulse, fast and deadly",
+    "kind": "aura",
+    "tint": "b04bff",
+    "evolvesFrom": "weedkiller",
+    "requires": "soup",
+    "levels": [
+      {
+        "damage": 16,
+        "cooldownMs": 800,
+        "radius": 240
+      }
+    ]
+  },
+  "acidrain": {
+    "name": "Acid Rain",
+    "desc": "EVOLUTION: a ring of acid drops bursts out again and again",
+    "kind": "nova",
+    "texture": "drop",
+    "tint": "c6ff00",
+    "evolvesFrom": "sprayer",
+    "requires": "blades",
+    "speed": 340,
+    "lifetimeMs": 1300,
+    "levels": [
+      {
+        "damage": 8,
+        "cooldownMs": 900,
+        "count": 24,
+        "pierce": 6
+      }
+    ]
+  },
+  "excavator": {
+    "name": "Excavator",
+    "desc": "EVOLUTION: five giant shovels crush everything ahead",
+    "kind": "beam",
+    "texture": "shovel",
+    "tint": "ff8a3d",
+    "evolvesFrom": "shovel",
+    "requires": "wheelbarrow",
+    "speed": 700,
+    "lifetimeMs": 1100,
+    "levels": [
+      {
+        "damage": 30,
+        "cooldownMs": 1100,
+        "count": 5,
+        "pierce": 99
+      }
+    ]
   }
 }

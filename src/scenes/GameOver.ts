@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { platform } from '../systems/Platform';
+import { sfx } from '../systems/Sfx';
 import { loadSave, writeSave } from '../systems/Save';
 import { button } from '../ui/button';
-import { C, textStyle } from '../ui/theme';
+import { unlockAwards, starsFor } from '../systems/Awards';
+import { C, drawStar, textStyle } from '../ui/theme';
 import type { RunResult } from './Game';
 
 // Монеты за забег: за убийства, за время и бонус за спасённый газон
@@ -20,6 +22,7 @@ export class GameOver extends Phaser.Scene {
     const save = loadSave();
     save.coins += coins;
     save.best = Math.max(save.best, r.seconds);
+    const fresh = unlockAwards(save, r);
     writeSave(save);
 
     const { width, height } = this.scale;
@@ -29,9 +32,32 @@ export class GameOver extends Phaser.Scene {
 
     this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0);
     this.add.rectangle(0, 0, width, height, 0x0d1a06, 0.5).setOrigin(0);
-    this.add.text(width / 2, height / 2 - 120, title, textStyle(Math.min(52, width / 12), r.won ? C.gold : C.red, 8)).setOrigin(0.5);
-    this.add.text(width / 2, height / 2 - 60, `Survived ${mm}:${ss}   •   Plants cut ${r.kills}   •   Level ${r.level}`, textStyle(20)).setOrigin(0.5);
-    this.add.text(width / 2, height / 2 - 22, `+${coins} coins`, textStyle(28, C.gold, 5)).setOrigin(0.5);
+    const cx = width / 2;
+    let y = Math.max(44, height / 2 - 200);
+    this.add.text(cx, y, title, textStyle(Math.min(52, width / 12), r.won ? C.gold : C.red, 8)).setOrigin(0.5);
+
+    // Три звезды: 3 минуты, победа, Дуб. Появляются по очереди.
+    y += 62;
+    const stars = starsFor(r);
+    const labels = ['3 MIN', 'WIN', 'OAK'];
+    stars.forEach((got, i) => {
+      const sx = cx + (i - 1) * 78;
+      const g = this.add.graphics();
+      drawStar(g, 0, 0, 24, got);
+      g.setPosition(sx, y).setScale(0);
+      this.tweens.add({ targets: g, scale: 1, delay: 250 + i * 250, duration: 300, ease: 'Back.Out', onStart: () => got && sfx.play('pickup') });
+      this.add.text(sx, y + 34, labels[i], textStyle(13, got ? C.gold : C.muted, 3)).setOrigin(0.5);
+    });
+
+    y += 72;
+    this.add.text(cx, y, `Survived ${mm}:${ss}   •   Plants cut ${r.kills}   •   Level ${r.level}`, textStyle(19)).setOrigin(0.5);
+    y += 34;
+    this.add.text(cx, y, `+${coins} coins`, textStyle(26, C.gold, 5)).setOrigin(0.5);
+    if (fresh.length > 0) {
+      y += 34;
+      this.add.text(cx, y, `NEW AWARD: ${fresh.map((a) => a.name).join('  •  ')}`, { ...textStyle(18, C.leaf, 4), align: 'center', wordWrap: { width: width - 40 } }).setOrigin(0.5);
+    }
+    const by = Math.max(y + 60, height - 130);
 
     // Между забегами естественная пауза: здесь площадка может показать рекламу
     let leaving = false;
@@ -42,8 +68,8 @@ export class GameOver extends Phaser.Scene {
     };
     const retry = go('Game');
     const menu = go('Menu');
-    button(this, width / 2, height / 2 + 50, '▶  PLAY AGAIN', retry, { size: 26, width: 260 });
-    button(this, width / 2, height / 2 + 115, 'UPGRADES', menu, { size: 20, width: 200 });
+    button(this, cx, by, '▶  PLAY AGAIN', retry, { size: 26, width: 260 });
+    button(this, cx, by + 64, 'UPGRADES', menu, { size: 20, width: 200 });
     this.input.keyboard!.once('keydown-SPACE', retry);
     this.input.keyboard!.once('keydown-M', menu);
   }

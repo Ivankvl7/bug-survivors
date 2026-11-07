@@ -13,8 +13,13 @@ export type WeaponCfg = {
   lifetimeMs?: number;
   rotationSpeed?: number;
   hitCooldownMs?: number;
+  tint?: string; // цвет эволюционировавшего оружия, hex без #
+  evolvesFrom?: string; // эволюция: из какого оружия получается
+  requires?: string; // эволюция: какой перк нужен
   levels: Level[];
 };
+
+export const tintOf = (cfg: WeaponCfg) => (cfg.tint ? parseInt(cfg.tint, 16) : undefined);
 export type WeaponId = keyof typeof weaponData;
 export const WEAPONS = weaponData as Record<WeaponId, WeaponCfg>;
 
@@ -48,6 +53,14 @@ export class Weapons {
 
   owned(): WeaponId[] {
     return [...this.levels.keys()];
+  }
+
+  // Эволюция: базовое оружие заменяется усиленным, место в слотах не тратится
+  evolve(from: WeaponId, to: WeaponId) {
+    this.levels.delete(from);
+    this.cooldowns.delete(from);
+    this.levels.set(to, 0);
+    if (WEAPONS[to].kind === 'orbit') this.rebuildOrbiters(to);
   }
 
   // Новое оружие получает уровень 0, повторный выбор повышает уровень
@@ -127,7 +140,7 @@ export class Weapons {
           const e = obj as Enemy;
           if (e.active && Phaser.Math.Distance.Between(from.x!, from.y!, e.x, e.y) <= r) this.onHit(e, damage);
         }
-        this.pulseEffect(from, r);
+        this.pulseEffect(from, r, tintOf(cfg));
         return true;
       }
       default:
@@ -139,6 +152,10 @@ export class Weapons {
     const p = this.projectiles.get(from.x, from.y, cfg.texture) as Projectile | null;
     if (!p) return;
     p.setTexture(cfg.texture!);
+    const tint = tintOf(cfg);
+    if (tint !== undefined) p.setTint(tint);
+    else p.clearTint();
+    p.setScale(cfg.tint ? 1.3 : 1);
     p.enableBody(true, from.x!, from.y!, true, true);
     p.body!.setSize(p.width, p.height, true);
     p.damage = damage;
@@ -167,11 +184,14 @@ export class Weapons {
     for (let i = 0; i < count; i++) {
       const cup = this.orbiters.get(0, 0, cfg.texture) as Phaser.Physics.Arcade.Image | null;
       cup?.enableBody(true, 0, 0, true, true).setDepth(8);
+      const tint = tintOf(cfg);
+      if (tint !== undefined) cup?.setTint(tint).setScale(1.3);
+      else cup?.clearTint().setScale(1);
     }
   }
 
-  private pulseEffect(at: Vec, radius: number) {
-    const ring = this.scene.add.circle(at.x, at.y, radius, 0x9ccc65, 0.25).setStrokeStyle(2, 0x76ff03, 0.9).setDepth(4);
+  private pulseEffect(at: Vec, radius: number, tint?: number) {
+    const ring = this.scene.add.circle(at.x, at.y, radius, tint ?? 0x9ccc65, 0.25).setStrokeStyle(2, tint ?? 0x76ff03, 0.9).setDepth(4);
     ring.setScale(0.2);
     this.scene.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 300, onComplete: () => ring.destroy() });
   }
