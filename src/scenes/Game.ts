@@ -169,12 +169,14 @@ export class Game extends Phaser.Scene {
     if (moving) {
       const s = Math.sin(t * 0.018);
       const step = Math.abs(s);
-      this.player.setScale(1 - step * 0.05, 1 + step * 0.07);
-      this.player.rotation = s * 0.1;
+      this.player.setScale(1 - step * 0.08, 1 + step * 0.1);
+      this.player.rotation = s * 0.16;
+      this.player.setOrigin(0.5, 0.5 + step * 0.08);
     } else {
       const b = Math.sin(t * 0.004);
       this.player.setScale(1 + b * 0.02, 1 - b * 0.03);
       this.player.rotation *= 0.8;
+      this.player.setOrigin(0.5, 0.5);
     }
   }
 
