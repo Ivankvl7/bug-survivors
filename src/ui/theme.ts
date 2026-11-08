@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 
 // Единый стиль интерфейса: мультяшный шрифт Lilita One (OFL, лежит в public/fonts) и деревянные панели
-export const FONT = '"Lilita One", "Arial Black", sans-serif';
+// Русские буквы браузер сам добирает из Nunito Cyr (у Lilita One нет кириллицы)
+export const FONT = '"Lilita One", "Nunito Cyr", "Arial Black", sans-serif';
 
 export const C = {
   wood: 0x7a4a24,
@@ -54,4 +55,10 @@ export function drawStar(g: Phaser.GameObjects.Graphics, cx: number, cy: number,
   g.fillStyle(C.outline).fillPoints(pts.map((p) => new Phaser.Math.Vector2(cx + (p.x - cx) * 1.18, cy + (p.y - cy) * 1.18 + 2)), true);
   g.fillStyle(filled ? 0xffd84a : 0x4a3a2a).fillPoints(pts, true);
   if (filled) g.fillStyle(0xffffff, 0.35).fillCircle(cx - r * 0.2, cy - r * 0.25, r * 0.18);
+}
+
+// Уменьшает текст, если он не влезает в ширину (русские строки длиннее английских)
+export function fitWidth<T extends Phaser.GameObjects.Text>(t: T, maxW: number): T {
+  if (t.width > maxW && maxW > 0) t.setScale(maxW / t.width);
+  return t;
 }

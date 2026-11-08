@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:yandex": "cross-env PLATFORM=yandex vite",
     "build": "tsc --noEmit && vite build",
+    "build:crazy": "tsc --noEmit && vite build",
+    "build:yandex": "tsc --noEmit && cross-env PLATFORM=yandex vite build",
+    "build:all": "npm run build:crazy && npm run build:yandex",
     "preview": "vite preview"
   },
   "dependencies": {
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "cross-env": "^7.0.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.5"
   }
