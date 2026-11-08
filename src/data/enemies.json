@@ -3,5 +3,5 @@
   "cactus": {"texture": "cactus", "hp": 8, "speed": 55, "damage": 10, "xp": 3, "fromSec": 60, "scale": 1},
   "mushroom": {"texture": "mushroom", "hp": 2, "speed": 125, "damage": 4, "xp": 1, "fromSec": 120, "scale": 1},
   "flytrap": {"texture": "flytrap", "hp": 30, "speed": 35, "damage": 15, "xp": 8, "fromSec": 240, "scale": 1},
-  "oak": {"texture": "oak", "hp": 2500, "speed": 70, "damage": 40, "xp": 50, "fromSec": -1, "scale": 1, "boss": true}
+  "oak": {"texture": "oak", "hp": 2500, "speed": 70, "damage": 25, "xp": 50, "fromSec": -1, "scale": 1, "boss": true}
 }
