@@ -35,7 +35,29 @@ export class Spawner {
     return this.spawnAtEdge(Phaser.Utils.Array.GetRandom(available), center, this.hpMul(elapsedSec), true);
   }
 
-  spawnBoss(center: Phaser.Types.Math.Vector2Like): Enemy | null {
+  // Кольцо: плотный круг крепких растений сразу за краем экрана, сходится к игроку.
+  // Аура его не удержит, надо прорубиться в одном месте и выбежать.
+  spawnRing(center: Phaser.Types.Math.Vector2Like, elapsedSec: number): boolean {
+    const available = (Object.keys(ENEMY_TYPES) as EnemyType[]).filter((t) => !ENEMY_TYPES[t].boss && ENEMY_TYPES[t].fromSec <= elapsedSec);
+    // самый живучий из открытых видов, кроме медленной мухоловки
+    const type = available.filter((t) => t !== 'flytrap').sort((a, b) => ENEMY_TYPES[b].hp - ENEMY_TYPES[a].hp)[0];
+    if (!type) return false;
+    const cam = this.scene.cameras.main;
+    const radius = Math.max(cam.width, cam.height) / 2 + 30;
+    const count = 28 + Math.floor(elapsedSec / 60) * 4;
+    const hpMul = this.hpMul(elapsedSec) * 2;
+    let spawned = 0;
+    for (let i = 0; i < count; i++) {
+      const enemy = this.enemies.get() as Enemy | null;
+      if (!enemy) break;
+      const angle = (i / count) * Math.PI * 2;
+      enemy.spawn(type, center.x! + Math.cos(angle) * radius, center.y! + Math.sin(angle) * radius, hpMul);
+      spawned++;
+    }
+    return spawned > 0;
+  }
+
+    spawnBoss(center: Phaser.Types.Math.Vector2Like): Enemy | null {
     return this.spawnAtEdge('oak', center, 1);
   }
 

@@ -30,6 +30,9 @@ export type RunResult = {
 };
 
 const ELITE_EVERY_SEC = 120; // мини-босс каждые 2 минуты
+// Окружение: кольцо растений смыкается вокруг игрока, стоять на месте нельзя
+const RING_FIRST_SEC = 75;
+const RING_EVERY_SEC = 100;
 const PICKUP_EVERY_SEC = 35; // предмет на газоне примерно раз в полминуты
 type PickupKind = 'pk-heal' | 'pk-magnet' | 'pk-bomb';
 // Что выпадет на газоне: магнит обычно, аптечка пореже, бомба совсем редко
@@ -76,6 +79,7 @@ export class Game extends Phaser.Scene {
   private chests = 0;
   private chestRewards = 0;
   private nextEliteAt = ELITE_EVERY_SEC;
+  private nextRingAt = RING_FIRST_SEC;
   private nextPickupAt = PICKUP_EVERY_SEC;
   private magnetUntil = 0;
   private dying = false;
@@ -104,6 +108,7 @@ export class Game extends Phaser.Scene {
     this.chests = 0;
     this.chestRewards = 0;
     this.nextEliteAt = ELITE_EVERY_SEC;
+    this.nextRingAt = RING_FIRST_SEC;
     this.nextPickupAt = PICKUP_EVERY_SEC;
     this.magnetUntil = 0;
     this.dying = false;
@@ -170,6 +175,13 @@ export class Game extends Phaser.Scene {
     this.weeds.setAlpha(Math.min(1, elapsedSec / waves.bossAtSec));
 
     if (!this.bossSpawned && elapsedSec >= waves.bossAtSec) this.spawnBoss();
+    if (elapsedSec >= this.nextRingAt) {
+      this.nextRingAt += RING_EVERY_SEC;
+      if (!this.bossSpawned && this.spawner.spawnRing(this.player, elapsedSec)) {
+        this.banner('SURROUNDED! BREAK OUT!', C.red);
+        sfx.play('boss');
+      }
+    }
     if (elapsedSec >= this.nextEliteAt) {
       this.nextEliteAt += ELITE_EVERY_SEC;
       if (!this.bossSpawned) this.spawnElite(elapsedSec);
@@ -250,7 +262,7 @@ export class Game extends Phaser.Scene {
 
     this.kills++;
     sfx.play('kill');
-    this.fx.burst(enemy.x, enemy.y, enemy.texture.key, enemy.boss);
+    this.fx.burst(enemy.x, enemy.y, enemy.texture.key.replace('-hd', ''), enemy.boss || enemy.elite);
     const gem = this.gems.get(enemy.x, enemy.y, 'xp') as Phaser.Physics.Arcade.Image | null;
     if (gem) {
       gem.enableBody(true, enemy.x, enemy.y, true, true);

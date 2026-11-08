@@ -33,6 +33,8 @@ export function rollUpgrades(weapons: Weapons, passives: Map<PassiveId, number>,
   for (const id of Object.keys(WEAPONS) as WeaponId[]) {
     const cfg = WEAPONS[id];
     if (cfg.evolvesFrom) continue; // эволюции не выпадают как обычное оружие
+    // уже эволюционировало: базовое оружие заменено и больше не предлагается
+    if ((Object.keys(WEAPONS) as WeaponId[]).some((evo) => WEAPONS[evo].evolvesFrom === id && weapons.levels.has(evo))) continue;
     const lvl = weapons.levels.get(id);
     if (lvl === undefined) {
       if (owned.length < player.maxWeapons) pool.push({ kind: 'weapon', id, title: cfg.name, desc: cfg.desc, level: 1 });
