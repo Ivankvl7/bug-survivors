@@ -3,6 +3,7 @@ import { AWARDS } from '../systems/Awards';
 import { loadSave } from '../systems/Save';
 import { button } from '../ui/button';
 import { C, drawPanel, drawStar, textStyle } from '../ui/theme';
+import { tr } from '../i18n';
 
 // Список достижений: открытые золотые, закрытые серые
 export class Awards extends Phaser.Scene {
@@ -19,7 +20,7 @@ export class Awards extends Phaser.Scene {
 
     const compact = height < 600;
     let y = compact ? 30 : 60;
-    this.add.text(cx, y, `AWARDS  ${save.awards.length}/${AWARDS.length}`, textStyle(compact ? 32 : 42, C.gold, 7)).setOrigin(0.5);
+    this.add.text(cx, y, tr('AWARDS  {0}/{1}', save.awards.length, AWARDS.length), textStyle(compact ? 32 : 42, C.gold, 7)).setOrigin(0.5);
     y += compact ? 40 : 60;
 
     // две колонки, если экран широкий
@@ -36,14 +37,14 @@ export class Awards extends Phaser.Scene {
       const g = this.add.graphics();
       drawPanel(g, x, top, cardW, cardH, got ? C.wood : C.woodDark, 10);
       drawStar(g, x + 24, top + cardH / 2, compact ? 11 : 14, got);
-      this.add.text(x + 46, top + (compact ? 4 : 7), a.name, textStyle(compact ? 15 : 18, got ? C.cream : C.muted, 3));
-      this.add.text(x + 46, top + (compact ? 21 : 28), a.desc, textStyle(compact ? 12 : 14, got ? C.leaf : C.muted, 3));
+      this.add.text(x + 46, top + (compact ? 4 : 7), tr(a.name), textStyle(compact ? 15 : 18, got ? C.cream : C.muted, 3));
+      this.add.text(x + 46, top + (compact ? 21 : 28), tr(a.desc), textStyle(compact ? 12 : 14, got ? C.leaf : C.muted, 3));
     });
 
     const rows = cols === 2 ? Math.ceil(AWARDS.length / 2) : AWARDS.length;
     const by = Math.min(height - 36, y + rows * (cardH + gap) + 34);
     const back = () => this.scene.start('Menu');
-    button(this, cx, by, 'BACK', back, { size: 20, width: 160 });
+    button(this, cx, by, tr('BACK'), back, { size: 20, width: 160 });
     this.input.keyboard!.once('keydown-ESC', back);
   }
 }

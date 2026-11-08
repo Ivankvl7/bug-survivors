@@ -6,12 +6,14 @@
     <title>The Last Gardener</title>
     <style>
       @font-face { font-family: 'Lilita One'; src: url('./fonts/lilita-one.woff2') format('woff2'); font-display: block; }
+      /* у Lilita One нет кириллицы: русские буквы берём из Nunito Black (OFL) */
+      @font-face { font-family: 'Nunito Cyr'; src: url('./fonts/nunito-black-cyrillic.woff2') format('woff2'); font-weight: 400 900; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
       html, body { margin: 0; height: 100%; background: #3d7a35; overflow: hidden; }
       body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
       #game { width: 100%; height: 100%; }
     </style>
   </head>
-  <body>
+  <body oncontextmenu="return false">
     <div id="game"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

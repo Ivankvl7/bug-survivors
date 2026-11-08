@@ -15,6 +15,7 @@ class SfxEngine {
   private step = 0;
   private wantMusic = false;
   private adPaused = false;
+  private hidden = false; // вкладка свёрнута: звук обязан молчать (требование Яндекса)
   muted = false;
 
   constructor() {
@@ -26,6 +27,12 @@ class SfxEngine {
     const unlock = () => this.ensure();
     // iOS будит звук только внутри touchend/click, поэтому слушаем все жесты
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock);
+    document.addEventListener('visibilitychange', () => {
+      this.hidden = document.hidden;
+      this.applyVolume();
+      if (this.hidden) void this.ctx?.suspend();
+      else if (!this.adPaused) void this.ctx?.resume();
+    });
   }
 
   private ensure(): AudioContext | null {
@@ -41,12 +48,12 @@ class SfxEngine {
       this.applyVolume();
       if (this.wantMusic) this.startMusic();
     }
-    if (this.ctx.state === 'suspended' && !this.adPaused) void this.ctx.resume();
+    if (this.ctx.state === 'suspended' && !this.adPaused && !this.hidden) void this.ctx.resume();
     return this.ctx;
   }
 
   private applyVolume() {
-    if (this.master) this.master.gain.value = this.muted || this.adPaused ? 0 : 0.5;
+    if (this.master) this.master.gain.value = this.muted || this.adPaused || this.hidden ? 0 : 0.5;
   }
 
   toggleMute() {
@@ -68,7 +75,7 @@ class SfxEngine {
 
   play(name: SfxName) {
     const ctx = this.ensure();
-    if (!ctx || this.muted || this.adPaused) return;
+    if (!ctx || this.muted || this.adPaused || this.hidden) return;
     // не чаще раза в N мс: при сотне попаданий в секунду звук превращается в кашу
     const minGap = name === 'hit' ? 45 : name === 'pickup' ? 35 : name === 'kill' ? 30 : 0;
     const now = performance.now();

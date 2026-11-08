@@ -15,6 +15,7 @@ import { PASSIVES, PassiveId, rollUpgrades, UpgradeOption } from '../systems/Upg
 import { Projectile, Weapons } from '../systems/Weapons';
 import type { LevelUpData } from './LevelUp';
 import type { ReviveData } from './Revive';
+import { tr } from '../i18n';
 
 const RUN_SECONDS = 10 * 60; // продержаться до прихода помощи
 
@@ -145,7 +146,7 @@ export class Game extends Phaser.Scene {
     };
 
     this.hud = this.add.text(20, 44, '', textStyle(18, C.cream, 4)).setScrollFactor(0).setDepth(100);
-    this.hudTimerLabel = this.add.text(0, 8, 'RESCUE IN', textStyle(14, C.leaf, 3)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
+    this.hudTimerLabel = this.add.text(0, 8, tr('RESCUE IN'), textStyle(14, C.leaf, 3)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
     this.hudTimer = this.add.text(0, 24, '', textStyle(34, C.cream, 6)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(100);
     this.bars = this.add.graphics().setScrollFactor(0).setDepth(100);
     this.fx = new Fx(this);
@@ -179,12 +180,12 @@ export class Game extends Phaser.Scene {
     // на 2/3 и 1/3 здоровья дуб зовёт кольцо растений
     if (this.boss?.active && this.bossRings < 2 && this.boss.hp / this.boss.maxHp < (2 - this.bossRings) / 3) {
       this.bossRings++;
-      if (this.spawner.spawnRing(this.player, elapsedSec)) this.banner('THE OAK CALLS FOR HELP!', C.red);
+      if (this.spawner.spawnRing(this.player, elapsedSec)) this.banner(tr('THE OAK CALLS FOR HELP!'), C.red);
     }
     if (elapsedSec >= this.nextRingAt) {
       this.nextRingAt += RING_EVERY_SEC;
       if (!this.bossSpawned && this.spawner.spawnRing(this.player, elapsedSec)) {
-        this.banner('SURROUNDED! BREAK OUT!', C.red);
+        this.banner(tr('SURROUNDED! BREAK OUT!'), C.red);
         sfx.play('boss');
       }
     }
@@ -251,7 +252,7 @@ export class Game extends Phaser.Scene {
   private showHint() {
     const { width, height } = this.scale;
     const touch = this.sys.game.device.input.touch;
-    const lines = [touch ? 'Drag anywhere to move' : 'Move with WASD or arrows', 'Your tools attack on their own. Survive until rescue!'];
+    const lines = [touch ? tr('Drag anywhere to move') : tr('Move with WASD or arrows'), tr('Your tools attack on their own. Survive until rescue!')];
     const t = this.add.text(width / 2, height * 0.68, lines.join('\n'), { ...textStyle(Math.min(26, width / 22), C.cream, 6), align: 'center', lineSpacing: 6 })
       .setOrigin(0.5).setScrollFactor(0).setDepth(120).setAlpha(0);
     this.tweens.add({ targets: t, alpha: 1, duration: 300 });
@@ -286,7 +287,7 @@ export class Game extends Phaser.Scene {
   private spawnElite(elapsedSec: number) {
     if (!this.spawner.spawnElite(this.player, elapsedSec)) return;
     sfx.play('boss');
-    this.banner('A GIANT PLANT APPEARS!', C.gold);
+    this.banner(tr('A GIANT PLANT APPEARS!'), C.gold);
   }
 
   private banner(text: string, color: string) {
@@ -365,7 +366,7 @@ export class Game extends Phaser.Scene {
     sfx.play('boss');
     this.cameras.main.shake(600, 0.01);
     const { width, height } = this.scale;
-    const warn = this.add.text(width / 2, height / 3, 'THE ANCIENT OAK AWAKENS!', textStyle(Math.min(44, width / 16), C.red, 8))
+    const warn = this.add.text(width / 2, height / 3, tr('THE ANCIENT OAK AWAKENS!'), textStyle(Math.min(44, width / 16), C.red, 8))
       .setOrigin(0.5).setScrollFactor(0).setDepth(100);
     this.tweens.add({ targets: warn, alpha: 0, delay: 1500, duration: 800, onComplete: () => warn.destroy() });
   }
@@ -467,7 +468,7 @@ export class Game extends Phaser.Scene {
     platform.gameplayStop();
     const data: LevelUpData = {
       level: this.level - this.pendingLevelUps + 1,
-      title: fromChest ? 'TREASURE CHEST!' : undefined,
+      title: fromChest ? tr('TREASURE CHEST!') : undefined,
       options,
       onPick: (o) => {
         this.applyUpgrade(o);
@@ -519,7 +520,7 @@ export class Game extends Phaser.Scene {
     const cx = this.scale.width / 2;
     this.hudTimer.setText(`${mm}:${ss}`).setX(cx);
     this.hudTimerLabel.setX(cx);
-    this.hud.setText(`LV ${this.level}    ✂ ${this.kills}`);
+    this.hud.setText(tr('LV {0}    ✂ {1}', this.level, this.kills));
 
     const w = this.scale.width - 40;
     this.bars.clear();
