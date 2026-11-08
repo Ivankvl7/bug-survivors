@@ -59,7 +59,8 @@ export class Menu extends Phaser.Scene {
     for (const key of Object.keys(meta) as MetaKey[]) {
       const cfg = meta[key];
       const lvl = save.meta[key] ?? 0;
-      const cost = cfg.baseCost * (lvl + 1);
+      // каждый следующий уровень в 1.6 раза дороже: прокачка на десятки забегов
+      const cost = Math.round((cfg.baseCost * 5 * 1.6 ** lvl) / 5) * 5;
       const maxed = lvl >= cfg.max;
       const canBuy = !maxed && save.coins >= cost;
 
