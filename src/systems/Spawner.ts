@@ -57,8 +57,9 @@ export class Spawner {
     return spawned > 0;
   }
 
-    spawnBoss(center: Phaser.Types.Math.Vector2Like): Enemy | null {
-    return this.spawnAtEdge('oak', center, 1);
+    // дуб толстеет вместе с волнами: к 8-й минуте около 14 тысяч HP
+  spawnBoss(center: Phaser.Types.Math.Vector2Like, elapsedSec: number): Enemy | null {
+    return this.spawnAtEdge('oak', center, this.hpMul(elapsedSec));
   }
 
   private hpMul(elapsedSec: number) {

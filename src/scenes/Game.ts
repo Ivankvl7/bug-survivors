@@ -73,6 +73,7 @@ export class Game extends Phaser.Scene {
   private pendingLevelUps = 0;
   private boss: Enemy | null = null;
   private bossSpawned = false;
+  private bossRings = 0; // сколько раз раненый дуб уже звал подмогу
   private over = false;
   private revived = false;
   private evolutions = 0;
@@ -175,6 +176,11 @@ export class Game extends Phaser.Scene {
     this.weeds.setAlpha(Math.min(1, elapsedSec / waves.bossAtSec));
 
     if (!this.bossSpawned && elapsedSec >= waves.bossAtSec) this.spawnBoss();
+    // на 2/3 и 1/3 здоровья дуб зовёт кольцо растений
+    if (this.boss?.active && this.bossRings < 2 && this.boss.hp / this.boss.maxHp < (2 - this.bossRings) / 3) {
+      this.bossRings++;
+      if (this.spawner.spawnRing(this.player, elapsedSec)) this.banner('THE OAK CALLS FOR HELP!', C.red);
+    }
     if (elapsedSec >= this.nextRingAt) {
       this.nextRingAt += RING_EVERY_SEC;
       if (!this.bossSpawned && this.spawner.spawnRing(this.player, elapsedSec)) {
@@ -354,7 +360,8 @@ export class Game extends Phaser.Scene {
 
   private spawnBoss() {
     this.bossSpawned = true;
-    this.boss = this.spawner.spawnBoss(this.player);
+    this.boss = this.spawner.spawnBoss(this.player, this.elapsedMs / 1000);
+    this.bossRings = 0;
     sfx.play('boss');
     this.cameras.main.shake(600, 0.01);
     const { width, height } = this.scale;
