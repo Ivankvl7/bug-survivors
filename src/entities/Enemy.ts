@@ -23,10 +23,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   spawn(type: EnemyType, x: number, y: number, hpMul = 1, elite = false) {
     const cfg = ENEMY_TYPES[type];
-    this.setTexture(cfg.texture);
+    // мини-боссу берём картинку в 2 раза крупнее, иначе растянутый спрайт мылится
+    const hd = elite && this.scene.textures.exists(`${cfg.texture}-hd`);
+    this.setTexture(hd ? `${cfg.texture}-hd` : cfg.texture);
     this.enableBody(true, x, y, true, true);
     this.elite = elite;
-    this.baseScale = cfg.scale * (elite ? 1.9 : 1);
+    this.baseScale = cfg.scale * (elite ? (hd ? 1.9 / 2 : 1.9) : 1);
     this.setScale(this.baseScale);
     this.phase = Math.random() * Math.PI * 2;
     this.spawnedAt = this.scene.time.now;

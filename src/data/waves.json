@@ -1,1 +1,1 @@
-{ "startIntervalMs": 800, "minIntervalMs": 220, "intervalDropPerSec": 3, "batchEverySec": 60, "hpGrowthPerMin": 0.35, "bossAtSec": 480 }
+{ "startIntervalMs": 800, "minIntervalMs": 220, "intervalDropPerSec": 3, "batchEverySec": 45, "hpGrowthPerMin": 0.6, "bossAtSec": 480 }
