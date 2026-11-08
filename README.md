@@ -3,6 +3,8 @@
 Browser survivors-like: the plants have mutated and turned on humanity. An old gardener with a mower holds the lawn until rescue.
 Target platforms: CrazyGames (EN), then Yandex Games (RU).
 
+Second game in this repo: [`merge-garden/`](merge-garden/README.md), an idle/merge garden game.
+
 ## Run
 
 ```bash
