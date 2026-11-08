@@ -6,16 +6,21 @@
   "scripts": {
     "dev": "vite",
     "dev:yandex": "cross-env PLATFORM=yandex vite",
+    "dev:vk": "cross-env PLATFORM=vk vite",
     "build": "tsc --noEmit && vite build",
     "build:crazy": "tsc --noEmit && vite build",
     "build:yandex": "tsc --noEmit && cross-env PLATFORM=yandex vite build",
-    "build:all": "npm run build:crazy && npm run build:yandex",
-    "preview": "vite preview"
+    "build:vk": "tsc --noEmit && cross-env PLATFORM=vk vite build",
+    "build:all": "npm run build:crazy && npm run build:yandex && npm run build:vk",
+    "preview": "vite preview",
+    "deploy:vk": "npm run build:vk && vk-miniapps-deploy"
   },
   "dependencies": {
+    "@vkontakte/vk-bridge": "^3.0.2",
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "@vkontakte/vk-miniapps-deploy": "^1.0.3",
     "cross-env": "^7.0.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.5"

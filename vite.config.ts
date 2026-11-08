@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
-// Под какую площадку собираем: PLATFORM=crazygames (по умолчанию) или PLATFORM=yandex.
+// Под какую площадку собираем: PLATFORM=crazygames (по умолчанию), yandex или vk.
 // Отличается только модуль src/platform/<площадка>.ts и папка сборки.
-const PLATFORMS = ['crazygames', 'yandex'];
+const PLATFORMS = ['crazygames', 'yandex', 'vk'];
 const target = process.env.PLATFORM ?? 'crazygames';
 if (!PLATFORMS.includes(target)) throw new Error(`Unknown PLATFORM=${target}, expected one of ${PLATFORMS.join(', ')}`);
 
