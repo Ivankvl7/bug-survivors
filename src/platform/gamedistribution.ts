@@ -11,6 +11,7 @@ const w = window as unknown as { GD_OPTIONS?: unknown; gdsdk?: GdSdk };
 // GD сам ставит игру на паузу и снимает с неё событиями. Хуки текущего показа рекламы:
 let current: AdHooks | null = null;
 let rewardEarned = false;
+let adSkipped = false;
 let ready = false;
 
 const impl: PlatformImpl = {
@@ -23,9 +24,11 @@ const impl: PlatformImpl = {
       gameId: ids.gamedistributionGameId,
       advertisementSettings: { autoplay: false },
       onEvent(event: { name: string }) {
+        console.info('[platform] GD event', event.name);
         if (event.name === 'SDK_GAME_PAUSE') current?.onStart();
         if (event.name === 'SDK_GAME_START') current?.onEnd();
-        if (event.name === 'SDK_REWARDED_WATCH_COMPLETE') rewardEarned = true;
+        if (event.name === 'SDK_REWARDED_WATCH_COMPLETE' || event.name === 'COMPLETE') rewardEarned = true;
+        if (event.name === 'SKIPPED' || event.name === 'USER_CLOSE') adSkipped = true;
       },
     };
     try {
@@ -61,10 +64,12 @@ const impl: PlatformImpl = {
     if (!ready) return true;
     current = h;
     rewardEarned = false;
+    adSkipped = false;
     let ok: boolean;
     try {
       await w.gdsdk!.showAd('rewarded');
-      ok = rewardEarned;
+      // Промис завершился: реклама показана. Без награды только если игрок явно пропустил или закрыл её.
+      ok = rewardEarned || !adSkipped;
     } catch (e) {
       // реклама не загрузилась: как и на других площадках, игрок не виноват, воскрешаем
       console.info('[platform] rewarded ad error', e);
