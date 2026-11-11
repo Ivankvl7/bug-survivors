@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { button } from '../ui/button';
-import { C, textStyle } from '../ui/theme';
+import { C, textStyle, fitView } from '../ui/theme';
 import { tr } from '../i18n';
 
 export type ReviveData = { onRevive: () => void; onGiveUp: () => void };
@@ -18,7 +18,7 @@ export class Revive extends Phaser.Scene {
   }
 
   create(data: ReviveData) {
-    const { width, height } = this.scale;
+    const { width, height } = fitView(this, 340);
     this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0);
     this.add.text(width / 2, height / 2 - 110, tr('THE GARDENER FELL...'), textStyle(42, C.red, 8)).setOrigin(0.5);
     this.add.text(width / 2, height / 2 - 60, tr('Watch a short ad to get back up with half HP'), { ...textStyle(18, C.cream, 4), wordWrap: { width: width - 32 }, align: 'center' }).setOrigin(0.5);

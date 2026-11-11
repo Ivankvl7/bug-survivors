@@ -4,7 +4,7 @@ import { sfx } from '../systems/Sfx';
 import { loadSave, writeSave } from '../systems/Save';
 import { button } from '../ui/button';
 import { unlockAwards, starsFor } from '../systems/Awards';
-import { C, drawStar, fitWidth, textStyle } from '../ui/theme';
+import { C, drawStar, fitWidth, textStyle, fitView } from '../ui/theme';
 import type { RunResult } from './Game';
 import { tr } from '../i18n';
 
@@ -19,14 +19,19 @@ export class GameOver extends Phaser.Scene {
   }
 
   create(r: RunResult) {
-    const coins = coinsFor(r);
-    const save = loadSave();
-    save.coins += coins;
-    save.best = Math.max(save.best, r.seconds);
-    const fresh = unlockAwards(save, r);
-    writeSave(save);
+    // Экран перерисовывается при повороте телефона: монеты и награды начисляем только один раз
+    const applied = (r as RunResult & { applied?: { coins: number; fresh: ReturnType<typeof unlockAwards> } });
+    if (!applied.applied) {
+      const coins = coinsFor(r);
+      const save = loadSave();
+      save.coins += coins;
+      save.best = Math.max(save.best, r.seconds);
+      applied.applied = { coins, fresh: unlockAwards(save, r) };
+      writeSave(save);
+    }
+    const { coins, fresh } = applied.applied;
 
-    const { width, height } = this.scale;
+    const { width, height } = fitView(this, 460);
     const mm = Math.floor(r.seconds / 60);
     const ss = String(r.seconds % 60).padStart(2, '0');
     const title = r.won ? tr('THE LAWN IS SAVED!') : tr('THE PLANTS WON');

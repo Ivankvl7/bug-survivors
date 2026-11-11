@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { AWARDS } from '../systems/Awards';
 import { loadSave } from '../systems/Save';
 import { button } from '../ui/button';
-import { C, drawPanel, drawStar, textStyle } from '../ui/theme';
+import { C, drawPanel, drawStar, textStyle, fitView } from '../ui/theme';
 import { tr } from '../i18n';
 
 // Список достижений: открытые золотые, закрытые серые
@@ -13,7 +13,7 @@ export class Awards extends Phaser.Scene {
 
   create() {
     const save = loadSave();
-    const { width, height } = this.scale;
+    const { width, height } = fitView(this, 460);
     const cx = width / 2;
     this.add.tileSprite(0, 0, width, height, 'bg').setOrigin(0);
     this.add.rectangle(0, 0, width, height, 0x0d1a06, 0.55).setOrigin(0);
