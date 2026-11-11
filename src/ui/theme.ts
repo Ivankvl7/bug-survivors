@@ -62,3 +62,17 @@ export function fitWidth<T extends Phaser.GameObjects.Text>(t: T, maxW: number):
   if (t.width > maxW && maxW > 0) t.setScale(maxW / t.width);
   return t;
 }
+
+// Экран ниже minH (телефон боком, браузер съел часть высоты): уменьшаем камеру,
+// чтобы весь экран меню влез целиком. Возвращает размеры, под которые верстать.
+export function fitView(scene: Phaser.Scene, minH: number) {
+  const { width, height } = scene.scale;
+  const cam = scene.cameras.main;
+  if (height >= minH) {
+    cam.setOrigin(0.5).setZoom(1);
+    return { width, height };
+  }
+  const z = height / minH;
+  cam.setOrigin(0, 0).setZoom(z);
+  return { width: width / z, height: minH };
+}

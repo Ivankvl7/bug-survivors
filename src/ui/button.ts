@@ -40,7 +40,7 @@ export function muteButton(scene: Phaser.Scene) {
   drawPanel(g, -22, -20, 44, 40, C.wood, 10);
   const refresh = () => {
     t.setText(sfx.muted ? '🔇' : '🔊');
-    c.setPosition(scene.scale.width - 34, 32);
+    c.setPosition(scene.cameras.main.width / scene.cameras.main.zoom - 34, 32);
   };
   c.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
     sfx.toggleMute();

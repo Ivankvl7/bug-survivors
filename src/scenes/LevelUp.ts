@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { UpgradeOption } from '../systems/Upgrades';
 import { tintOf, WEAPONS, WeaponId } from '../systems/Weapons';
 import { sfx } from '../systems/Sfx';
-import { C, drawPanel, fitWidth, textStyle } from '../ui/theme';
+import { C, drawPanel, fitWidth, textStyle, fitView } from '../ui/theme';
 import { tr } from '../i18n';
 
 export type LevelUpData = { level: number; title?: string; options: UpgradeOption[]; onPick: (o: UpgradeOption) => void };
@@ -14,7 +14,7 @@ export class LevelUp extends Phaser.Scene {
   }
 
   create(data: LevelUpData) {
-    const { width, height } = this.scale;
+    const { width, height } = fitView(this, 420);
     this.add.rectangle(0, 0, width, height, 0x000000, 0.6).setOrigin(0);
     const step = Math.min(100, (height - 120) / 3);
     const cardH = step - 14;

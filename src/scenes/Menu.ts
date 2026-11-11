@@ -3,7 +3,7 @@ import meta from '../data/meta.json';
 import { AWARDS } from '../systems/Awards';
 import { loadSave, writeSave } from '../systems/Save';
 import { button, muteButton } from '../ui/button';
-import { C, fitWidth, drawPanel, textStyle } from '../ui/theme';
+import { C, fitWidth, drawPanel, textStyle, fitView } from '../ui/theme';
 import { tr } from '../i18n';
 
 type MetaKey = keyof typeof meta;
@@ -16,7 +16,7 @@ export class Menu extends Phaser.Scene {
 
   create() {
     const save = loadSave();
-    const { width, height } = this.scale;
+    const { width, height } = fitView(this, 440);
     const cx = width / 2;
     // На низком экране (800x450 в окне CrazyGames) всё плотнее, чтобы магазин влез целиком
     const compact = height < 600;
